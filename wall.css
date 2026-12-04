@@ -1,0 +1,87 @@
+#wall {
+  --label: clamp(17px, min(1.64vw, 3vh), 38px);
+  height:100%; display:grid; grid-template-rows:auto minmax(0,1fr) auto;
+}
+#wall header {
+  margin: 0 6vw; padding: 3.8vh 0; border-bottom: 1px solid #c4bfb5;
+  display:flex; align-items:center; gap:2vw;
+}
+#wall-trace, #wall-photo {
+  flex:none; width:8vw; height:min(8vw,10vh); padding:.4vh; object-fit:contain;
+  mix-blend-mode:multiply; overflow:visible;
+}
+.wall-origin { flex:none; display:grid; justify-items:center; }
+.wall-origin:has(button:not([hidden])) #wall-trace { height: min(8vw,6vh); }
+#wall-source {
+  border:0; background:transparent; min-height:44px; padding:0 .25em;
+  font-size: max(15px, calc(.81 * var(--label))); color:var(--vermilion);
+  cursor:pointer; touch-action:manipulation;
+  text-decoration:underline; text-underline-offset:.3em;
+}
+#wall-strokes { fill:none; stroke:var(--ink); stroke-linecap:round; stroke-linejoin:round; }
+#wall h2, #wall h3, #wall p, #wall figure { margin:0; }
+#wall h2 {
+  font:550 clamp(24px,min(2.64vw,5.5vh),68px)/1.2 var(--serif);
+  letter-spacing:-.025em; overflow-wrap:anywhere;
+}
+#wall h2.long { font-size:clamp(18px,min(2.1vw,4vh),48px); }
+#unit-data, #wall-caption, #wall-note {
+  color:#625c51; font: 400 max(15px,calc(.87 * var(--label)))/1.5 var(--sans);
+}
+#wall #unit-data { margin-top:.4em; }
+#wall-body {
+  display:grid; grid-template-columns:36% minmax(0,1fr);
+  gap:1.8vw; align-items:center; padding:4vh 5vw 1vh 6vw; min-height:0;
+}
+.tally { container-type:inline-size; }
+.tally h3 { font:500 clamp(28px,min(3.6vw,7vh),96px)/1.28 var(--serif); }
+.answer {
+  font-size:min(11vw, 19vh, 172cqw / (var(--digits) + 1.6));
+  color:var(--vermilion); margin:.08em 0 .07em -.042em; white-space:nowrap; line-height:1;
+}
+#wall-number { font:normal 1em/1.16 "Times New Roman",serif; font-variant-numeric:lining-nums; letter-spacing:-.047em; }
+#wall-word { font:500 max(.33em,1.2 * var(--label))/1.1 var(--serif); margin-left:.2em; }
+#wall-formula { font:450 calc(var(--label) * 1.12)/1.5 var(--sans); }
+#wall #wall-note { margin-top:.5em; max-width:18em; text-wrap:pretty; }
+#wall[data-phase="one"] #wall-note { color:var(--vermilion); }
+#wall-diagram {
+  display:grid; grid-template-rows:minmax(0,1fr) auto; gap:1.5vh; height:100%; min-height:0;
+}
+#wall[data-phase="one"] #wall-diagram { touch-action:none; cursor:grab; }
+#wall-svg { display:block; width:100%; height:100%; }
+#wall-caption { text-align:center; }
+#wall-svg .face { stroke-width:1.3; vector-effect:non-scaling-stroke; }
+#wall-svg .tile { fill:#eee9de; stroke:#72695d; color:var(--ink); }
+#wall-svg .first-tile { fill:var(--vermilion); stroke:#fffaf2; color:var(--vermilion); }
+#wall-svg .on-sheets { fill:#bc523226; stroke:var(--vermilion); }
+#wall-primary { color:var(--vermilion); }
+@media (max-aspect-ratio:1/1) {
+  #wall { --foot:clamp(64px,10vh,120px); --label:clamp(16px,2.8vw,32px); }
+  #wall header { padding:2.2vh 0; margin:0 5vw; gap:3vw; }
+  #wall-trace { width:12vw; height:10vw; }
+  #wall-photo { display:none; }
+  #wall h2 { font-size:clamp(19px,4.8vw,48px); }
+  #unit-data, #wall-caption, #wall-note { font-size:max(14px,calc(.9 * var(--label))); }
+  #wall-body { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); padding:2.3vh 5vw 1vh; gap:2vh; }
+  .tally { display:grid; grid-template-columns:1fr auto; align-items:center; }
+  .answer { grid-area:1 / 2 / 3 / 3; font-size:min(16vw,9.5vh,90cqw / (var(--digits) + 1.9)); }
+  .tally h3 { font-size:clamp(20px,5.6vw,48px); }
+  #wall-formula { font-size:var(--label); }
+  #wall #wall-note { grid-column:1/-1; max-width:none; margin-top:.25em; }
+  #wall-diagram { gap:.3vh; }
+}
+@media (max-height:540px) and (min-aspect-ratio:1/1) {
+  #wall { --label:15px; }
+  #wall header { padding:2vh 0; }
+  #wall h2 { font-size:20px; }
+  #wall-trace, #wall-photo { height:11vh; width:6vw; }
+  #wall #unit-data { font-size:13px; margin-top:.2em; }
+  #wall-body { padding-top:2.5vh; }
+  #wall h3 { font-size:24px; }
+  #wall-caption, #wall-note { font-size:14px; }
+}
+@media (max-width:360px) {
+  #wall footer { gap:3vw; }
+  #wall footer button { font-size:15px; }
+  #wall h2.long { font-size:16px; }
+}

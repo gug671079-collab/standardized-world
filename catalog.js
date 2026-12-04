@@ -67,7 +67,9 @@
       minX = Math.min(minX, x); maxX = Math.max(maxX, x);
       minY = Math.min(minY, y); maxY = Math.max(maxY, y);
     }
-    return { width: maxX - minX, height: maxY - minY, angle };
+    const x = (minX + maxX) / 2, y = (minY + maxY) / 2;
+    return { width: maxX - minX, height: maxY - minY, angle,
+      centerPx: { x: x * c - y * s, y: x * s + y * c } };
   }
 
   function measure(drawing) {
@@ -82,44 +84,59 @@
 
     if (strokes.length === 1) {
       const path = strokes[0], a = path[0], b = path[path.length - 1];
-      const chord = distance(a, b);
-      if (chord > 0 && chord >= .945 * pathLength(path)) {
-        const dx = b.x - a.x, dy = b.y - a.y;
-        const tolerance = Math.max(.35 * pxPerMm, .035 * chord);
-        const straight = path.every(p =>
-          Math.abs(dx * (p.y - a.y) - dy * (p.x - a.x)) / chord <= tolerance);
-        if (straight) return { ...outline, shape: "line", lengthMm: chord / pxPerMm };
+      // Use the furthest point only to find the axis. A returning finger
+      // shortens the measured span even when it ends exactly where it began.
+      let tip = a, reach = 0;
+      for (const p of path) {
+        const r = distance(a, p);
+        if (r > reach) { reach = r; tip = p; }
       }
+      const dx = tip.x - a.x, dy = tip.y - a.y;
+      const tolerance = Math.max(.35 * pxPerMm, .035 * reach);
+      const straight = path.every(p =>
+        Math.abs(dx * (p.y - a.y) - dy * (p.x - a.x)) <= tolerance * reach);
+      if (straight) return { ...outline, shape: "line", lengthMm: distance(a, b) / pxPerMm };
     }
 
     const ring = joinOutline(strokes, Math.min(widthMm, heightMm) * pxPerMm * .18);
     if (!ring) return outline;
     const samples = sampleRing(ring);
     if (samples.length < 4) return outline;
-    let twiceArea = 0;
-    for (let i = 0; i < samples.length; i++) {
-      const a = samples[i], b = samples[(i + 1) % samples.length];
-      twiceArea += a.x * b.y - b.x * a.y;
-    }
-    const area = Math.abs(twiceArea) / 2;
     let box = extent(samples, 0);
-    for (let degrees = -45; degrees <= 45; degrees += 3) {
-      const candidate = extent(samples, degrees * Math.PI / 180);
+    function tryAngle(angle) {
+      const candidate = extent(samples, angle);
       if (candidate.width * candidate.height < box.width * box.height) box = candidate;
     }
+    const step = Math.PI / 60;
+    for (let i = -15; i <= 15; i++) tryAngle(i * step);
+    // Small angular errors give visibly wrong edge lengths on a sheet of A4.
+    for (let delta = step / 2; delta >= step / 64; delta /= 2) {
+      const angle = box.angle;
+      tryAngle(angle - delta);
+      tryAngle(angle + delta);
+    }
     if (!positive(box.width * box.height)) return outline;
+    // Integrate around the centre per turn, so tracing a ring several times
+    // (including in reverse) does not multiply its area or perimeter.
+    let twiceArea = 0, turn = 0;
+    for (let i = 0; i < samples.length; i++) {
+      const a = samples[i], b = samples[(i + 1) % samples.length];
+      const ax = a.x - box.centerPx.x, ay = a.y - box.centerPx.y;
+      const bx = b.x - box.centerPx.x, by = b.y - box.centerPx.y;
+      const cross = Math.abs(ax * by - bx * ay);
+      twiceArea += cross;
+      turn += Math.atan2(cross, ax * bx + ay * by);
+    }
+    const turns = Math.max(1, turn / (2 * Math.PI));
+    const area = twiceArea / (2 * turns);
     const fill = area / (box.width * box.height);
     if (fill >= .875) {
-      const result = { ...outline, shape: "rectangle", sideXmm: widthMm, sideYmm: heightMm };
-      if (Math.abs(box.angle) > 4 * Math.PI / 180) {
-        const sides = extent(ring, box.angle);
-        const nib = positive(drawing.strokeWidthPx) ? drawing.strokeWidthPx : 0;
-        result.sideXmm = (sides.width + nib) / pxPerMm;
-        result.sideYmm = (sides.height + nib) / pxPerMm;
-      }
-      return result;
+      const sides = extent(ring, box.angle);
+      const nib = positive(drawing.strokeWidthPx) ? drawing.strokeWidthPx : 0;
+      return { ...outline, shape: "rectangle", angleRad: box.angle, centerPx: sides.centerPx,
+        sideXmm: (sides.width + nib) / pxPerMm, sideYmm: (sides.height + nib) / pxPerMm };
     }
-    const perimeter = pathLength(samples) + distance(samples[0], samples[samples.length - 1]);
+    const perimeter = (pathLength(samples) + distance(samples[0], samples[samples.length - 1])) / turns;
     const circularity = 4 * Math.PI * area / perimeter ** 2;
     const aspect = Math.min(box.width, box.height) / Math.max(box.width, box.height);
     if (aspect >= .79 && fill >= .69 && fill <= .86 && circularity >= .86) {
@@ -137,6 +154,12 @@
   }
 
   function compare(item, measurement) {
+    // The catalogue lists a separate A4 long edge. Derive the short edge
+    // from the paper record, retaining its evidence and photograph.
+    if (measurement.shape === "line" && item?.id === "R0356") {
+      item = { ...item, id: "R0356-short", shape: "line", view: "短边长度",
+        outline_class: "一维长度", length_mm: item.short_mm, short_mm: null, long_mm: null };
+    }
     if (!item || (measurement.shape !== "outline" && measurement.shape !== item.shape)) return null;
     const { widthMm, heightMm } = measurement;
     if (item.shape === "rectangle") {
@@ -145,7 +168,8 @@
       const x = measurement.sideXmm ?? widthMm, y = measurement.sideYmm ?? heightMm;
       const w = x >= y ? long : short, h = x >= y ? short : long;
       const score = Math.hypot(Math.log(x / w), Math.log(y / h)) / Math.SQRT2;
-      return { item, score, key: "rect/" + short + "/" + long,
+      return { item, score, error: Math.max(Math.abs(x / w - 1), Math.abs(y / h - 1)),
+        key: "rect/" + short + "/" + long,
         geometry: { shape: "rectangle", widthMm: w, heightMm: h },
         sizeLabel: fmtCm(w) + " × " + fmtCm(h) + " cm" };
     }
@@ -157,26 +181,38 @@
     const [lo, hi] = range;
     const different = lo !== hi;
     const observed = circle ? (measurement.diameterMm ?? (widthMm + heightMm) / 2) : measurement.lengthMm;
-    const delta = n => Math.log(n / Math.min(hi, Math.max(lo, n)));
-    const score = circle && measurement.shape === "outline"
-      ? Math.hypot(delta(widthMm), delta(heightMm)) / Math.SQRT2 : Math.abs(delta(observed));
+    const ratio = n => n / Math.min(hi, Math.max(lo, n));
+    const twoSides = circle && measurement.shape === "outline";
+    const x = ratio(twoSides ? widthMm : observed), y = twoSides ? ratio(heightMm) : x;
+    const score = Math.hypot(Math.log(x), Math.log(y)) / Math.SQRT2;
     if (!Number.isFinite(score)) return null;
     const geometry = { shape: item.shape, widthMm: hi, heightMm: circle ? hi : 0 };
     if (different) geometry.minMm = lo;
-    return { item, score, key: item.shape + "/" + lo + "/" + hi, geometry,
+    return { item, score, error: Math.max(Math.abs(x - 1), Math.abs(y - 1)),
+      key: item.shape + "/" + lo + "/" + hi, geometry,
       sizeLabel: (circle ? "直径 " : "长度 ") + fmtCm(lo) + (different ? "–" + fmtCm(hi) : "") + " cm" };
   }
 
   function match(drawing, candidates = window.ExhibitItems) {
     const measurement = measure(drawing);
     if (!measurement || !Array.isArray(candidates)) return null;
+    if (measurement.shape === "line" && measurement.lengthMm < 2) return null;
     let best = null;
     const bySpec = new Map();
     for (const item of candidates) {
       const candidate = compare(item, measurement);
-      if (!candidate) continue;
+      // Check each measured dimension against its nominal value (or range).
+      // Within 5% prefer an exhibit example. Beyond 20% decline the match.
+      if (!candidate || candidate.error > .20 + 1e-10) continue;
+      candidate.featured = candidate.error <= .05 + 1e-10 &&
+        ((item.model === "A4" && item.category === "纸张") || item.category === "饮料罐" ||
+          (item.category === "饮料瓶" && item.name.includes("可口可乐")));
       if (!bySpec.has(candidate.key)) bySpec.set(candidate.key, []);
-      bySpec.get(candidate.key).push(item);
+      bySpec.get(candidate.key).push(candidate.item);
+      if (best && candidate.featured !== best.featured) {
+        if (candidate.featured) best = candidate;
+        continue;
+      }
       if (!best || candidate.score < best.score - 1e-10 ||
           (Math.abs(candidate.score - best.score) <= 1e-10 &&
            best.geometry.minMm !== undefined && candidate.geometry.minMm === undefined)) best = candidate;

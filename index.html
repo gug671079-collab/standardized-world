@@ -5,13 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f5ee">
   <title>标准化的世界</title>
-  <link rel="stylesheet" href="exhibit.css">
+  <link rel="stylesheet" href="exhibit.css?v=2">
   <link rel="stylesheet" href="setup.css">
+  <link rel="stylesheet" href="wall.css">
   <script defer src="scale.js"></script>
   <script defer src="data.js"></script>
-  <script defer src="catalog.js"></script>
+  <script defer src="catalog.js?v=2"></script>
   <script defer src="setup.js"></script>
-  <script defer src="exhibit.js"></script>
+  <script defer src="ruler.js"></script>
+  <script defer src="comparison.js"></script>
+  <script defer src="packing.js"></script>
+  <script defer src="container.js"></script>
+  <script defer src="wall.js"></script>
+  <script defer src="exhibit.js?v=2"></script>
 </head>
 <body>
   <main id="exhibit" data-scene="idle">
@@ -28,39 +34,52 @@
       <button type="button" class="action" id="start">开始画<span class="arrow" aria-hidden="true"></span></button>
     </section>
     <div id="viewport" hidden>
-      <div id="world">
-        <svg id="ink" xmlns="http://www.w3.org/2000/svg" aria-label="你的画布" role="img"><g id="drawing"></g></svg>
-        <section id="comparison" hidden aria-label="画稿和匹配物件">
-          <div id="sketch-note">
-            <div id="art-slot">
-              <div id="sketch-frame">
-                <span id="frame-width"></span>
-                <span id="frame-height"></span>
-              </div>
-            </div>
-          </div>
-          <div id="card-slot">
-            <p id="search-status" role="status">正在比对尺寸<span aria-hidden="true">…</span></p>
-            <article id="object-card" hidden>
-              <figure id="photo-reference">
-                <img id="reference-photo" alt="" draggable="false">
-              </figure>
-              <div class="card-detail">
-                <h2 id="object-name"></h2>
-                <p id="object-description"></p>
-              </div>
-            </article>
-          </div>
-        </section>
-      </div>
+      <svg id="ink" xmlns="http://www.w3.org/2000/svg" aria-label="你的画布" role="img">
+        <g id="drawing"></g><g id="ruler" aria-hidden="true"></g>
+      </svg>
     </div>
     <section id="drawing-ui" hidden aria-label="自由绘画">
-      <p id="prompt" tabindex="-1">在这里，画一样你熟悉的东西。</p>
-      <button type="button" class="action" id="finish" disabled>画好了<span class="arrow" aria-hidden="true"></span></button>
+      <p id="prompt" tabindex="-1">画一条线，或是任何你喜欢的图形。</p>
+      <footer class="controls">
+        <button type="button" class="quiet" id="undo" disabled>撤销上一笔</button>
+        <button type="button" class="action" id="finish" disabled>画好了<span class="arrow" aria-hidden="true"></span></button>
+      </footer>
     </section>
-    <div id="result-ui" hidden>
-      <button type="button" class="action" id="next">下一轮<span class="arrow" aria-hidden="true"></span></button>
-    </div>
+    <section id="comparison" hidden aria-labelledby="object-name">
+      <header id="object-card">
+        <div>
+          <h2 id="object-name" tabindex="-1"></h2>
+          <p id="object-description"></p>
+        </div>
+        <figure id="photo-reference" aria-label="物件示意图">
+          <img id="reference-photo" alt="" draggable="false">
+          <svg id="a4-preview" viewBox="0 0 320 232" aria-hidden="true">
+            <rect x="10" y="10" width="297" height="210" fill="white" stroke="#948e81" stroke-width="2"/>
+            <path id="paper-edge" fill="none" stroke="var(--vermilion)" stroke-width="7"/>
+          </svg>
+          <figcaption>示意图</figcaption>
+        </figure>
+      </header>
+      <div id="readings">
+        <span id="mine"></span>
+        <span id="theirs"></span>
+        <span id="scale-info">1∶1 原大</span>
+      </div>
+      <div id="stage" tabindex="0" aria-label="原大对照区">
+        <svg id="actual" xmlns="http://www.w3.org/2000/svg" aria-label="黑色为你的笔迹，红色为物件尺寸" role="img">
+          <g id="samples">
+            <g id="standard"></g>
+            <g id="original"></g>
+          </g>
+        </svg>
+      </div>
+      <footer class="controls">
+        <button type="button" class="quiet" id="next">下一轮</button>
+        <button type="button" class="quiet" id="align">叠起来</button>
+        <button type="button" class="action" id="to-wall">能排几个<span class="arrow" aria-hidden="true"></span></button>
+      </footer>
+    </section>
+    <section id="wall" hidden aria-label="在 A4 和集装箱里排列"></section>
   </main>
   <section id="calibration" hidden></section>
 </body>

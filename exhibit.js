@@ -15,15 +15,15 @@
   let pen = null;
   let penWidth = 0;
   let result = null;
-  let revealTimer = 0;
+  let rulerFrame = 0;
 
   function show(sceneName) {
     scene = sceneName;
     exhibit.dataset.scene = scene;
     $("poster").hidden = scene !== "idle";
-    viewport.hidden = !["draw", "result"].includes(scene);
+    viewport.hidden = scene !== "draw";
     $("drawing-ui").hidden = scene !== "draw";
-    $("result-ui").hidden = scene !== "result";
+    $("wall").hidden = scene !== "wall";
     $("comparison").hidden = scene !== "result";
     $("calibration").hidden = scene !== "setup";
     exhibit.hidden = scene === "setup";
@@ -47,12 +47,13 @@
     pen = null;
     strokes = [];
     result = null;
+    cancelAnimationFrame(rulerFrame);
+    rulerFrame = 0;
+    $("ruler").replaceChildren();
     drawing.replaceChildren();
-    drawing.style.removeProperty("transform");
-    clearTimeout(revealTimer);
-    $("object-card").hidden = true;
-    $("search-status").hidden = true;
-    $("next").hidden = true;
+    drawing.removeAttribute("transform");
+    ink.prepend(drawing);
+    $("undo").disabled = true;
     $("finish").disabled = true;
     $("prompt").classList.remove("faded");
   }
@@ -114,7 +115,7 @@
     }
     reset();
     show("draw");
-    penWidth = scale.toPx(.68, calibration);
+    penWidth = Math.max(1.8, scale.toPx(.68, calibration));
     drawing.setAttribute("stroke-width", penWidth);
     $("prompt").focus({ preventScroll: true });
   }
@@ -148,7 +149,10 @@
     pen.points.push(p);
     // Finish the previous curve at its midpoint to keep the trace continuous.
     const mid = { x: (p.x + last.x) / 2, y: (p.y + last.y) / 2 };
-    pen.d += " Q" + coords(last) + " " + coords(mid);
+    // Preserve corners when a fast gesture leaves far-apart samples.
+    const prev = pen.points.at(-3);
+    const sparse = prev && Math.hypot(prev.x - last.x, prev.y - last.y) > Math.max(22, calibration.pxPerMm * 5);
+    pen.d += sparse ? " L" + coords(last) + " L" + coords(mid) : " Q" + coords(last) + " " + coords(mid);
     if (!pen.started) {
       const first = pen.points[0];
       if (Math.hypot(p.x - first.x, p.y - first.y) < Math.max(2, scale.toPx(.8, calibration))) return;
@@ -163,98 +167,84 @@
     const samples = event.getCoalescedEvents?.() || [];
     samples.forEach(extend);
     extend(event);
+    if (pen.started && !rulerFrame) rulerFrame = requestAnimationFrame(updateRuler);
   });
 
   function endStroke(event) {
     if (!pen || event.pointerId !== pen.id) return;
     if (event.type === "pointerup") extend(event);
-    if (pen.started) strokes.push(pen.points);
+    if (pen.started) {
+      if (event.type === "pointerup") strokes.push(pen.points);
+      else pen.path.remove();
+    }
     pen = null;
-    $("finish").disabled = !strokes.length;
-    $("prompt").classList.toggle("faded", !!strokes.length);
+    updateDrawing();
   }
   ["pointerup", "pointercancel", "lostpointercapture"].forEach(type => ink.addEventListener(type, endStroke));
 
-  function arrangeComparison() {
-    if (!result) return;
-    const { bounds } = result;
-    const area = $("art-slot").getBoundingClientRect();
-    const frame = $("sketch-frame");
-    const labelW = $("frame-width").offsetWidth;
-    const topGap = $("frame-width").offsetHeight + 3;
-    const usableW = Math.max(1, area.width - $("frame-height").offsetWidth - 4);
-    const usableH = Math.max(1, area.height - topGap - 5);
-    const ratio = Math.min(.68, usableW / bounds.width, usableH / bounds.height);
-    const width = bounds.width * ratio, height = bounds.height * ratio;
-    const left = Math.max((usableW - width) * .22, (labelW - width) / 2, 0);
-    const top = topGap + (usableH - height) / 2;
-    Object.assign(frame.style, { left:px(left), top:px(top), width:px(width), height:px(height) });
-    frame.classList.toggle("thin-frame", height < 15);
-    const x = area.left + left - bounds.x * ratio;
-    const y = area.top + top - bounds.y * ratio;
-    drawing.style.transform = "translate(" + px(x) + ", " + px(y) + ") scale(" + ratio + ")";
+  function input() {
+    const box = drawing.getBBox();
+    const boundsPx = { x: box.x - penWidth / 2, y: box.y - penWidth / 2, width: box.width + penWidth, height: box.height + penWidth };
+    return {
+      calibrated: true, pxPerMm: calibration.pxPerMm, strokeWidthPx: penWidth, boundsPx,
+      widthMm: scale.toMm(boundsPx.width, calibration), heightMm: scale.toMm(boundsPx.height, calibration),
+      strokes: pen?.started ? [...strokes, pen.points] : strokes
+    };
   }
 
-  const cm = mm => Number((mm / 10).toFixed(2));
-  function prepareCard(match) {
-    const item = match?.item;
-    $("object-name").textContent = item?.name || "暂无相近规格";
-    $("object-name").classList.toggle("long-name", (item?.name.length || 0) > 14);
-    $("object-description").textContent = item ? window.ExhibitCatalog.describe(match) : "物件库暂时没有可供比较的记录。";
-    const photo = $("reference-photo");
-    $("photo-reference").hidden = !item?.image_file;
-    if (!item) return;
-    if (item.image_file) {
-      photo.alt = item.name + (item.image_scope ? "，" + item.image_scope : "");
-      photo.style.setProperty("--photo-max-width", px(item.image_width_px * 1.65));
-      photo.style.setProperty("--photo-max-height", px(item.image_height_px * 1.65));
-      photo.src = item.image_file;
-    }
+  function updateRuler() {
+    cancelAnimationFrame(rulerFrame);
+    rulerFrame = 0;
+    if (scene !== "draw") return;
+    if (!strokes.length && !pen?.started) return $("ruler").replaceChildren();
+    const draft = input();
+    window.ExhibitRuler.draw(draft, window.ExhibitCatalog.measure(draft));
   }
+
+  function updateDrawing() {
+    $("undo").disabled = $("finish").disabled = !strokes.length;
+    $("prompt").classList.toggle("faded", !!strokes.length);
+    updateRuler();
+  }
+
+  onAction($("undo"), () => {
+    if (pen || !strokes.length) return;
+    strokes.pop();
+    drawing.lastElementChild.remove();
+    updateDrawing();
+  });
 
   onAction($("finish"), () => {
     if (scene !== "draw" || pen || !strokes.length) return;
     const current = scale.read();
     if (!current.calibrated || current.pxPerMm !== calibration.pxPerMm) return idle();
-    // Take all measurements in drawing coordinates, before moving the same paths.
-    const box = drawing.getBBox();
-    const bounds = { x: box.x - penWidth / 2, y: box.y - penWidth / 2, width: box.width + penWidth, height: box.height + penWidth };
-    const widthMm = scale.toMm(bounds.width, calibration), heightMm = scale.toMm(bounds.height, calibration);
-    result = { bounds, match: null };
-    $("frame-width").textContent = "宽 " + cm(widthMm) + " cm";
-    $("frame-height").textContent = "高 " + cm(heightMm) + " cm";
+    const draft = input();
     show("result");
-    $("search-status").hidden = false;
-    arrangeComparison();
-    const frozen = result;
-    requestAnimationFrame(() => {
-      if (result !== frozen) return;
-      frozen.match = window.ExhibitCatalog.match({ calibrated: true, widthMm, heightMm, strokes,
-        boundsPx: bounds, strokeWidthPx: penWidth, pxPerMm: calibration.pxPerMm });
-      prepareCard(frozen.match);
-      revealTimer = setTimeout(() => {
-        if (result !== frozen) return;
-        $("search-status").hidden = true;
-        $("object-card").hidden = false;
-        $("next").hidden = false;
-        arrangeComparison();
-        $("next").focus({ preventScroll: true });
-      }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 680);
+    result = window.ExhibitComparison.open(draft);
+    $("object-name").focus({ preventScroll: true });
+  });
+  onAction($("align"), () => result.toggle());
+  onAction($("to-wall"), () => {
+    show("wall");
+    window.ExhibitWall.open({
+      result, onAction,
+      back() {
+        show("result");
+        result.layout();
+        $("to-wall").focus({ preventScroll: true });
+      },
+      next: () => idle(true)
     });
   });
-
-  $("reference-photo").addEventListener("error", () => {
-    $("photo-reference").hidden = true;
-    if (scene === "result") arrangeComparison();
-  });
-
   onAction($("next"), () => idle(true));
   function refresh() {
     if (scene === "setup") return;
     const current = scale.read();
     if (scene !== "idle" && (!current.calibrated || current.pxPerMm !== calibration.pxPerMm)) return idle();
     if (scene === "idle") updatePoster();
-    if (scene === "result") arrangeComparison();
+    if (scene === "draw") updateRuler();
+    if (scene === "result") result?.layout();
+    if (scene === "wall") window.ExhibitWall.resize();
   }
   window.addEventListener("hashchange", route);
   ["resize", "focus", "pageshow", "storage"].forEach(type => window.addEventListener(type, refresh));

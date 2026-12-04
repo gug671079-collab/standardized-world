@@ -1,4 +1,5 @@
 :root {
+  --foot: clamp(76px, 14vh, 170px);
   --paper: #f7f5ee;
   --ink: #211f1c;
   --vermilion: #a93c28;
@@ -19,7 +20,7 @@ button:focus-visible, #viewport:focus-visible {
   outline-offset: 5px;
 }
 #exhibit { position: relative; height: 100%; overflow: hidden; user-select: none; }
-#poster, #drawing-ui, #result-ui { position: absolute; inset: 0; }
+#poster, #drawing-ui { position: absolute; inset: 0; }
 .poster-composition {
   position: absolute;
   left: 8.1%;
@@ -123,16 +124,14 @@ button:focus-visible, #viewport:focus-visible {
 @media (hover:hover) { .action:enabled:hover .arrow { transform: translateX(7px); } }
 #viewport {
   position: absolute;
-  inset: 0;
+  inset: 0 0 var(--foot);
   overflow: hidden;
   overscroll-behavior: contain;
   touch-action: none;
 }
-#world { position: relative; width: 100%; height: 100%; }
 #ink { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 #drawing { fill: none; stroke: var(--ink); stroke-linejoin: round; stroke-linecap: round; }
-#drawing-ui, #result-ui { pointer-events: none; }
-#drawing-ui .action, #result-ui .action { pointer-events: auto; }
+#drawing-ui, #ruler { pointer-events: none; }
 #prompt {
   position: absolute;
   left: 5%;
@@ -143,93 +142,92 @@ button:focus-visible, #viewport:focus-visible {
   text-align: center;
   font: 450 clamp(24px, 3.2vw, 62px)/1.55 var(--serif);
   letter-spacing: .045em;
-  transition: opacity .3s;
+  transition: opacity .12s;
 }
 #prompt.faded { opacity: 0; }
 #exhibit[data-scene="draw"] #ink { cursor: crosshair; }
-#exhibit[data-scene="result"] #ink { pointer-events: none; }
-#exhibit[data-scene="result"] #drawing {
-  transform-origin: 0 0;
-  transition: transform .55s cubic-bezier(.23,.8,.24,1);
+.controls {
+  height: var(--foot);
+  display: flex; align-items: center; gap: clamp(18px, 4vw, 96px);
+  padding: 0 6vw;
 }
-#comparison { position: absolute; inset: 0; pointer-events: none; }
-#sketch-note {
-  position: absolute; left: 8%; top: 13%; width: 31%;
+#drawing-ui .controls { position:absolute; bottom:0; width:100%; }
+.controls button {
+  pointer-events:auto; min-height:48px; white-space:nowrap;
+  cursor:pointer; touch-action:manipulation;
 }
-#object-card p, #object-card h2, #object-card figure { margin: 0; }
-#art-slot { position:relative; width:100%; height:clamp(120px,31vh,340px); margin:18px 0 10px; }
-#sketch-frame {
-  position:absolute; outline:1px dashed #a78d7d; outline-offset:4px;
-  color:var(--vermilion);
-  font:400 clamp(14px,1.4vw,24px)/1.25 var(--sans);
-  font-variant-numeric:tabular-nums;
-  animation:frame-in .65s ease-out both;
+.controls button:disabled { opacity:.42; cursor:default; }
+.controls .action { position:static; margin-left:auto; padding-inline:0; }
+.controls .quiet {
+  background:none; border:0; padding:8px 0; font-size:clamp(18px,1.65vw,34px);
 }
-@keyframes frame-in { 0%,55% { opacity:0; } 100% { opacity:1; } }
-#sketch-frame span { position:absolute; white-space:nowrap; }
-#frame-width { bottom:100%; padding-bottom:9px; left:50%; transform:translateX(-50%); }
-#frame-height { left:100%; top:50%; padding-left:11px; transform:translateY(-50%); }
-#sketch-frame.thin-frame #frame-height { top:100%; transform:none; }
-#card-slot {
-  position: absolute; right: 7%; top: 8%; width: min(49%,760px); height: min(76%,750px);
-  display: grid; place-items: stretch;
+.controls .quiet:enabled:hover { color:var(--vermilion); }
+#to-wall { color:var(--vermilion); }
+#comparison {
+  position:absolute; inset:0; display:grid;
+  grid-template-rows:auto auto minmax(0,1fr) auto;
 }
-#search-status {
-  place-self: center; margin: 0; color: #6c675e;
-  font: 400 clamp(17px,1.65vw,27px)/1.5 var(--serif); letter-spacing: .08em;
-  animation: searching .72s ease-in-out both;
-}
-#exhibit { transition:background-color .28s ease; }
-#exhibit:has(#search-status:not([hidden])):where([data-scene="result"]) { background-color:#eae7df; }
-@keyframes searching { 0% { opacity:.12; } 42% { opacity:.72; } 100% { opacity:.3; } }
 #object-card {
-  width:100%; height:100%; min-height:0; min-width:0;
-  display:grid; grid-template-rows:minmax(0,1fr) auto;
-  gap:clamp(16px,3vh,38px); padding:clamp(22px,3.2vw,54px);
-  background:#fdfcf8;
-  animation:card-arrive .42s cubic-bezier(.2,.76,.26,1) backwards;
+  margin: 5vh 6vw 3.5vh; display:flex; justify-content:space-between;
+  align-items:center; gap:4vw;
 }
-@keyframes card-arrive { from { opacity:0; transform:translateX(22px); } to { opacity:1; transform:none; } }
-#photo-reference { position:relative; min-width:0; min-height:0; display:grid; place-items:center; }
-#reference-photo {
-  position:absolute; width:100%; height:100%; max-width:var(--photo-max-width,100%);
-  max-height:var(--photo-max-height,100%); object-fit:contain; mix-blend-mode:multiply;
+#object-name {
+  margin:0; font:540 clamp(34px, min(5.3vw,9vh),120px)/1.14 var(--serif);
+  letter-spacing:-.02em; overflow-wrap:anywhere;
 }
-.card-detail { grid-row:2; }
-#object-card h2 { font:560 clamp(26px,3vw,52px)/1.18 var(--serif); letter-spacing:-.035em; overflow-wrap:anywhere; }
-#object-card h2.long-name { font-size:clamp(21px,2.45vw,41px); }
-#object-card #object-description {
-  margin-top:.6em; max-width:34em;
-  font:400 clamp(16px,1.45vw,24px)/1.55 var(--sans);
-  color:#48443c; overflow-wrap:anywhere;
+#object-name.long-name { font-size:clamp(24px, min(2.8vw,5vh),58px); }
+#object-description {
+  margin:.52em 0 0; max-width:39em; color:#474138;
+  font-size:clamp(17px,min(1.8vw,3.3vh),34px); line-height:1.5;
 }
-#next { bottom:clamp(8px,2.7vh,44px); right:7%; }
+#photo-reference { display:grid; grid-template-rows:minmax(0,1fr) auto; flex:none; margin:0; width:min(20vw,27vh); height:17vh; }
+#reference-photo, #a4-preview { width:100%; height:100%; object-fit:contain; }
+#reference-photo { mix-blend-mode:multiply; }
+#photo-reference figcaption { text-align:center; color:#625b52; margin-top:3px; font-size:clamp(13px,min(1.1vw,2vh),24px); }
+#readings {
+  margin:0 6vw; padding:2vh 0; border-top:1px solid #cac5ba;
+  display:flex; flex-wrap:wrap; align-items:center; gap: .4em 2em;
+  font-size:clamp(16px,min(1.65vw,3vh),34px); font-variant-numeric:tabular-nums;
+}
+#mine::before, #theirs::before {
+  content:""; display:inline-block; width:1.4em; height:2px;
+  background:currentColor; vertical-align:middle; margin-right:.55em;
+}
+#theirs { color:var(--vermilion); }
+#scale-info { margin-left:auto; font-size:.85em; color:#59544b; }
+#stage { overflow:auto; overscroll-behavior:contain; scrollbar-width:none; }
+#stage.pan { cursor:grab; }
+#stage.pan:active { cursor:grabbing; }
+#actual { display:block; }
+#standard { stroke:var(--vermilion); stroke-width:2; fill:#fffdf8; }
+#standard .sheet { stroke:#aaa395; stroke-width:1; fill:white; }
 @media (max-width:600px) {
   .poster-composition { left:7%; right:7%; }
   .reference-strip { margin-left:-7vw; }
   #poster-title { white-space:normal; font-size:min(24vw,18vh); max-width:4.1em; line-height:1.12; }
   #poster-title span { display:block; }
   .action { right:7%; }
-  #prompt { letter-spacing:0; }
+  #prompt { letter-spacing:0; max-width:10em; margin:auto; }
+  #object-card { gap:3vw; margin:3.5vh 5vw 2vh; }
+  #object-name.long-name { font-size:21px; }
+  #photo-reference { width:20vw; height:12vh; }
+  #object-description { font-size:16px; }
+  #readings { margin:0 5vw; gap:.4em 1em; }
+  #scale-info { margin:0; flex-basis:100%; }
+  .controls { padding:0 5vw; gap:4vw; }
+  .controls .quiet { font-size:16px; }
+  .controls .action { font-size:clamp(16px,4.8vw,22px); gap:10px; }
+  .controls .arrow { width:22px; }
+  .controls .arrow::after { width:9px; height:9px; }
 }
-@media (max-aspect-ratio: 4/5) {
-  #sketch-note { left:7%; top:3%; width:86%; }
-  #art-slot { width:88%; height:15vh; min-height:0; margin:10px 0 4px; }
-  #card-slot { top:32%; right:5%; width:88%; height:57%; }
-  #object-card { padding:clamp(18px,5vw,32px); gap:14px; }
-  #object-card h2 { font-size:clamp(24px,6.5vw,42px); }
-  #object-card h2.long-name { font-size:clamp(20px,5.3vw,34px); }
-  #next { right:5%; bottom:1vh; min-height:44px; }
-}
-@media (max-height:490px) and (min-aspect-ratio:4/5) {
-  #sketch-note { top:8%; left:6%; }
-  #art-slot { height:35vh; min-height:0; margin:8px 0; }
-  #card-slot { top:3%; right:4%; width:53%; height:82%; }
-  #object-card { padding:13px 20px; gap:8px; }
-  #object-card h2 { font-size:25px; }
-  #object-card h2.long-name { font-size:20px; }
-  #object-card #object-description { font-size:14px; line-height:1.35; margin-top:4px; }
-  #next { min-height:40px; bottom:1px; right:4%; font-size:19px; }
+@media (max-height:525px) {
+  :root { --foot:56px; }
+  #object-card { margin:2vh 5vw; }
+  #object-name { font-size:26px; }
+  #object-name.long-name { font-size:19px; }
+  #object-description { font-size:14px; margin-top:4px; line-height:1.35; }
+  #readings { margin:0 5vw; font-size:15px; padding:1.5vh 0; }
+  .controls .action { font-size:18px; }
 }
 .vertical-reference .poster-composition { position:static; transform:none; }
 .vertical-reference #poster-title {
