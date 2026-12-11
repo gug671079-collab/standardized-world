@@ -1,86 +1,79 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f5ee">
-  <title>标准化的世界</title>
-  <link rel="stylesheet" href="exhibit.css?v=2">
-  <link rel="stylesheet" href="setup.css">
-  <link rel="stylesheet" href="wall.css">
-  <script defer src="scale.js"></script>
-  <script defer src="data.js"></script>
-  <script defer src="catalog.js?v=2"></script>
-  <script defer src="setup.js"></script>
-  <script defer src="ruler.js"></script>
-  <script defer src="comparison.js"></script>
-  <script defer src="packing.js"></script>
-  <script defer src="container.js"></script>
-  <script defer src="wall.js"></script>
-  <script defer src="exhibit.js?v=2"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f5ee">
+<title>标准化的世界 · 尺寸拼搭</title>
+<link rel="stylesheet" href="exhibit.css?v=assembly-20261211">
+<link rel="stylesheet" href="poster.css?v=assembly-20261211">
+<link rel="stylesheet" href="wall.css?v=assembly-20261211">
+<link rel="stylesheet" href="setup.css?v=assembly-20261211">
+<script defer src="data.js?v=assembly-20261211"></script>
+<script defer src="scoring.js?v=assembly-20261211"></script>
+<script defer src="collision.js?v=assembly-20261211"></script>
+<script defer src="placement.js?v=assembly-20261211"></script>
+<script defer src="scale.js?v=assembly-20261211"></script>
+<script defer src="setup.js?v=assembly-20261211"></script>
+<script defer src="packing.js?v=assembly-20261211"></script>
+<script defer src="container.js?v=assembly-20261211"></script>
+<script defer src="comparison.js?v=assembly-20261211"></script>
+<script defer src="exhibit.js?v=assembly-20261211"></script>
 </head>
 <body>
-  <main id="exhibit" data-scene="idle">
-    <section id="poster" aria-labelledby="poster-title">
-      <div class="poster-composition">
-        <div class="reference-strip">
-          <div id="reference" class="reference">
-            <span class="reference-label"><span class="measure-number">10</span> cm<span id="calibration-note"> · 待校准</span></span>
-            <span class="rule" aria-hidden="true"></span>
-          </div>
-        </div>
-        <h1 id="poster-title" tabindex="-1"><span>标准化</span><span>的世界</span></h1>
-      </div>
-      <button type="button" class="action" id="start">开始画<span class="arrow" aria-hidden="true"></span></button>
-    </section>
-    <div id="viewport" hidden>
-      <svg id="ink" xmlns="http://www.w3.org/2000/svg" aria-label="你的画布" role="img">
-        <g id="drawing"></g><g id="ruler" aria-hidden="true"></g>
-      </svg>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-help" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9a2.5 2.5 0 1 1 4.1 1.9c-1.4.9-1.6 1.4-1.6 2.6m0 3h.01"></path></symbol>
+<symbol id="i-undo" viewbox="0 0 24 24"><path d="m8 4-5 5 5 5M4 9h9.5a6 6 0 0 1 0 12"></path></symbol>
+<symbol id="i-arrow" viewbox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"></path></symbol>
+<symbol id="i-rotate" viewbox="0 0 24 24"><path d="M20 5v5h-5m4-1a8 8 0 1 0 1 6"></path></symbol>
+<symbol id="i-close" viewbox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"></path></symbol>
+<symbol id="i-lock" viewbox="0 0 24 24"><rect height="11" rx="2" width="14" x="5" y="10"></rect><path d="M8 10V7a4 4 0 1 1 8 0v3"></path></symbol>
+<symbol id="i-tray" viewbox="0 0 24 24"><path d="m3 13 3-8h12l3 8v6H3Zm0 0h5l1 2h6l1-2h5"></path></symbol>
+<symbol id="i-drag" viewbox="0 0 24 24"><path d="m5 3 3 15 3.5-5L18 11Z"></path></symbol>
+<symbol id="i-back" viewbox="0 0 24 24"><path d="m14 6-6 6 6 6"></path></symbol>
+<symbol id="i-forward" viewbox="0 0 24 24"><path d="m10 6 6 6-6 6"></path></symbol>
+</svg>
+<main id="exhibit" data-scene="idle">
+<section id="poster" aria-labelledby="poster-title">
+  <header class="poster-meta"><span>从一张纸，到整个世界</span><span>尺寸拼搭 · 七关</span></header>
+  <div class="poster-composition">
+    <div class="poster-rule" aria-hidden="true"><span>29.7 cm</span><i></i><span>6.058 m</span></div>
+    <h1 id="poster-title"><span>标准化</span><span>的世界</span></h1>
+    <div class="poster-pieces" aria-hidden="true">
+      <div class="poster-paper"><span>A4</span></div>
+      <svg class="poster-container" viewBox="0 0 620 185"><path d="M4 52 58 4h555l-54 48Z" fill="#ca7151"/><path d="M559 52 613 4v125l-54 48Z" fill="#803327"/><path d="M4 52h555v125H4Z" fill="#a93c28"/><g stroke="#713326" stroke-width="4"><path d="M22 64v101"/><path d="M39 64v101"/><path d="M56 64v101"/><path d="M73 64v101"/><path d="M90 64v101"/><path d="M107 64v101"/><path d="M124 64v101"/><path d="M141 64v101"/><path d="M158 64v101"/><path d="M175 64v101"/><path d="M192 64v101"/><path d="M209 64v101"/><path d="M226 64v101"/><path d="M243 64v101"/><path d="M260 64v101"/><path d="M277 64v101"/><path d="M294 64v101"/><path d="M311 64v101"/><path d="M328 64v101"/><path d="M345 64v101"/><path d="M362 64v101"/><path d="M379 64v101"/><path d="M396 64v101"/><path d="M413 64v101"/><path d="M430 64v101"/><path d="M447 64v101"/><path d="M464 64v101"/><path d="M481 64v101"/><path d="M498 64v101"/><path d="M515 64v101"/><path d="M532 64v101"/><path d="M549 64v101"/></g><path d="M576 48v110m18-126v110" stroke="#efb397" stroke-width="3"/></svg>
     </div>
-    <section id="drawing-ui" hidden aria-label="自由绘画">
-      <p id="prompt" tabindex="-1">画一条线，或是任何你喜欢的图形。</p>
-      <footer class="controls">
-        <button type="button" class="quiet" id="undo" disabled>撤销上一笔</button>
-        <button type="button" class="action" id="finish" disabled>画好了<span class="arrow" aria-hidden="true"></span></button>
-      </footer>
-    </section>
-    <section id="comparison" hidden aria-labelledby="object-name">
-      <header id="object-card">
-        <div>
-          <h2 id="object-name" tabindex="-1"></h2>
-          <p id="object-description"></p>
-        </div>
-        <figure id="photo-reference" aria-label="物件示意图">
-          <img id="reference-photo" alt="" draggable="false">
-          <svg id="a4-preview" viewBox="0 0 320 232" aria-hidden="true">
-            <rect x="10" y="10" width="297" height="210" fill="white" stroke="#948e81" stroke-width="2"/>
-            <path id="paper-edge" fill="none" stroke="var(--vermilion)" stroke-width="7"/>
-          </svg>
-          <figcaption>示意图</figcaption>
-        </figure>
-      </header>
-      <div id="readings">
-        <span id="mine"></span>
-        <span id="theirs"></span>
-        <span id="scale-info">1∶1 原大</span>
-      </div>
-      <div id="stage" tabindex="0" aria-label="原大对照区">
-        <svg id="actual" xmlns="http://www.w3.org/2000/svg" aria-label="黑色为你的笔迹，红色为物件尺寸" role="img">
-          <g id="samples">
-            <g id="standard"></g>
-            <g id="original"></g>
-          </g>
-        </svg>
-      </div>
-      <footer class="controls">
-        <button type="button" class="quiet" id="next">下一轮</button>
-        <button type="button" class="quiet" id="align">叠起来</button>
-        <button type="button" class="action" id="to-wall">能排几个<span class="arrow" aria-hidden="true"></span></button>
-      </footer>
-    </section>
-    <section id="wall" hidden aria-label="在 A4 和集装箱里排列"></section>
-  </main>
-  <section id="calibration" hidden></section>
+  </div>
+  <footer class="poster-footer"><p>用熟悉的物件，<br>拼出越来越大的世界。</p><button id="start" class="poster-start" type="button"><span id="start-label">开始拼搭</span><svg viewBox="0 0 70 24" aria-hidden="true"><path d="M0 12H66M54 1l12 11-12 11"/></svg></button></footer>
+  <a class="poster-setup" href="现场校准.html" target="_blank" rel="noopener">布展校准</a>
+</section>
+<section class="app" hidden="" id="game">
+<header class="mast">
+<div class="brief"><div class="target-icon"><img alt="" id="targetImage"/></div><div><div class="eyebrow"><i></i>本关目标</div><h1 id="targetName"></h1><div class="target-detail"><span id="targetDim"></span><span id="targetView"></span></div></div></div>
+<div class="mast-right"><button aria-label="返回入口" class="quiet" id="to-poster" type="button">入口</button>
+<div class="wordmark"><svg aria-hidden="true" class="mark" viewbox="0 0 38 38"><path d="M2 2h15v15H2zM2 20h15v15H2zM20 20h15v15H20z" fill="#ee582e"></path><path d="M20 2h15v15H20z" fill="currentColor"></path></svg><span>标准化的世界</span></div>
+<div aria-label="关卡进度" class="progress"><div id="segments"></div><span class="stage-counter"><b id="levelNumber">01</b><span> / </span><span id="levelTotal"></span></span></div>
+<button aria-label="撤销上一次操作" class="quiet square" disabled="" id="undo" title="撤销（Ctrl+Z）" type="button"><svg><use href="#i-undo"></use></svg></button><button class="quiet" id="help" type="button"><svg><use href="#i-help"></use></svg><span>玩法</span></button>
+</div>
+</header>
+<section aria-label="拼搭工作区" class="studio">
+<div aria-label="拼搭区" id="board" role="group">
+<div aria-label="当前比例尺" class="scale"><span id="scaleLabel"></span><i id="scaleLine"></i></div>
+<div id="pieces"></div><span id="emptyHint">用下方物件，拼得和一张 A4 一样大。</span>
+<div aria-label="选中物件" class="sel-tools" hidden="" id="selectionTools" role="group">
+<button aria-label="删除选中物件" id="remove" title="删除" type="button"><svg aria-hidden="true" class="remove-icon"><use href="#i-close"></use></svg><svg aria-hidden="true" class="lock-icon"><use href="#i-lock"></use></svg></button>
+<button aria-label="复制选中物件" id="duplicate" title="复制一件" type="button"><span aria-hidden="true">+1</span></button>
+<button aria-label="旋转选中物件" id="rotate" title="拖动以旋转，点按转 90°" type="button"><svg aria-hidden="true"><use href="#i-rotate"></use></svg></button>
+</div>
+<span hidden="" id="boardNotice"></span>
+</div>
+</section>
+<section aria-label="可选物件" class="shelf"><div class="shelf-head"><h2><svg><use href="#i-tray"></use></svg>物件区</h2><span class="inventory-hint">横拖浏览 · 上拖或点击添加</span><div class="scroll-controls"><button aria-label="向前浏览物件" class="quiet square" id="shelfBack"><svg><use href="#i-back"></use></svg></button><button aria-label="向后浏览物件" class="quiet square" id="shelfForward"><svg><use href="#i-forward"></use></svg></button></div><button class="primary" disabled="" id="finish" type="button">完成拼搭<svg><use href="#i-arrow"></use></svg></button></div><div id="palette"></div></section>
+</section>
+<section id="comparison" hidden aria-label="A4 与集装箱尺度比较"></section>
+</main>
+<dialog aria-labelledby="panelTitle" id="panel"><div class="panel-wrap"><button aria-label="关闭" class="quiet square dismiss" id="dismiss" type="button"><svg><use href="#i-close"></use></svg></button><div id="panelContent"></div></div></dialog>
+<section id="calibration" hidden></section>
+<span class="sr-only" role="status" id="status"></span>
 </body>
 </html>

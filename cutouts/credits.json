@@ -1,0 +1,743 @@
+{
+
+  "生成工具": "OpenAI ImageGen",
+
+  "用途": "物件栏、拖动预览、拼搭区及题目缩略图",
+
+  "生成要求": "按物件分别生成写实的正面或俯视图，画面与尺寸面平行，保留完整边缘，使用透明背景及原生 Alpha。",
+
+  "尺寸依据": "素材用于视觉表现。游戏中的毫米规格及尺寸来源在 levels.js 的物件数据中。",
+
+  "物件": [
+
+    {
+
+      "id": "a4",
+
+      "名称": "A4 纸",
+
+      "规格面": "ISO 216 · 纸面",
+
+      "文件": "a4.webp",
+
+      "生成提示": "Use case: product-mockup. Generate a single realistic product cutout for a precise physical-size game. True orthographic top-down flatbed scan, all four physical edges parallel to the image borders, no perspective whatsoever. The whole object and every corner must be visible, with a narrow transparent margin on all four sides. One isolated object, entirely opaque inside its silhouette. Give it a real PNG transparent alpha background with absolutely nothing around it, no gray plate, no white background, no checkerboard pattern, no floor, no backdrop, no cast shadows, no hidden frame. Actual paper grain, crisp printing, even diffuse scan lighting. No hands, no tools, no props, no extra papers, no bent corners, no scene. A single A4 blank unprinted fresh leaf of slightly cool-white office copier paper. Portrait orthogonal rectangle, exactly 210 wide by 297 tall. Clean unmarked face, matte white, subtle fine real cellulose grain. Blank, no words or numbers, four square corners."
+
+    },
+
+    {
+
+      "id": "a3",
+
+      "名称": "A3 海报",
+
+      "规格面": "ISO 216 · 横版印刷面",
+
+      "文件": "a3.webp",
+
+      "生成提示": "Use case: product-mockup. Generate a single realistic product cutout for a precise physical-size game. True orthographic top-down flatbed scan, all four physical edges parallel to the image borders, no perspective whatsoever. The whole object and every corner must be visible, with a narrow transparent margin on all four sides. One isolated object, entirely opaque inside its silhouette. Give it a real PNG transparent alpha background with absolutely nothing around it, no gray plate, no white background, no checkerboard pattern, no floor, no backdrop, no cast shadows, no hidden frame. Actual paper grain, crisp printing, even diffuse scan lighting. No hands, no tools, no props, no extra papers, no bent corners, no scene. One contemporary fine-art exhibition poster, horizontal A3 420 wide by 297 high, crisp square corners. The actual sheet is ivory. Distinctive original cobalt blue and persimmon orange midcentury abstract circular screenprint with thick interlocking arcs and generous white asymmetric margins. Small editorial type on the sheet 'FORM' and '03'. Photo of the physical printed broadside. No wall no frame."
+
+    },
+
+    {
+
+      "id": "sign",
+
+      "名称": "限速标志",
+
+      "规格面": "英国交通标志 670 · 600 mm 正面",
+
+      "文件": "sign.webp",
+
+      "生成提示": "Make a high-fidelity photorealistic game object cutout with genuine transparent alpha background. One real round British 30 mph speed-limit sign disk, true straight-on frontal elevation: thick red disk border, white reflective center, precisely the two black numerals 30 in British traffic sign lettering. Disk only, no pedestal, pole, attachments, text outside disk, perspective, shadow or ground. Present only the fully visible object. Orthographic camera perpendicular to the dimensioned face, centered and aligned level to image axes (zero rotation), NO perspective, no cropping, zero cast shadow, no background surface, no white rectangle, no checkerboard pattern, no labels or dimensions. Leave transparent breathing room around the complete outer silhouette. Keep realistic fine texture and material variation, unequivocally a photo and not a vector icon."
+
+    },
+
+    {
+
+      "id": "pallet",
+
+      "名称": "欧标托盘",
+
+      "规格面": "EPAL 1 · 俯视外廓",
+
+      "文件": "pallet.webp",
+
+      "生成提示": "Photorealistic object cutout for a precision educational shape matching game. Generate ONE item only on a genuinely TRANSPARENT alpha background. The image is a carefully aligned orthographic studio capture with straight undistorted edges parallel to the canvas axes, enough transparent margin on all four sides. Center the complete object, make it as large and clean as possible. Soft even studio light on its material. Zero cast shadow, reflections, backdrop, gradients outside the object, illustrations, annotations, labels, captions, rulers, or watermarks. Do not draw a transparency checkerboard. A European EPAL 1 wooden pallet seen exactly straight down. Rectangle horizontal, outer width 1200 by height 800 (3:2). Top deck consists of five LONG horizontal parallel boards, wide/narrow/wide/narrow/wide, separated by narrow open slots showing perpendicular wooden supports only where they actually cross. Worn blonde spruce grain, small dark nail heads. No visible front or side face."
+
+    },
+
+    {
+
+      "id": "backboard",
+
+      "名称": "篮球篮板",
+
+      "规格面": "FIBA 标称尺寸 · 板面",
+
+      "文件": "backboard.webp",
+
+      "生成提示": "Photorealistic object cutout for a precision educational shape matching game. Generate ONE item only on a genuinely TRANSPARENT alpha background. The image is a carefully aligned orthographic studio capture with straight undistorted edges parallel to the canvas axes, enough transparent margin on all four sides. Center the complete object, make it as large and clean as possible. Soft even studio light on its material. Zero cast shadow, reflections, backdrop, gradients outside the object, illustrations, annotations, labels, captions, rulers, or watermarks. Do not draw a transparency checkerboard. A full-size competition basketball backboard seen perfectly front-on, horizontal rectangular face measuring 1800 × 1050 (12:7). Opaque white fiberglass version with a defined dark thin outer perimeter and crisp small black target rectangle centered horizontally near lower portion, tiny visible mounting marks. The object is the backboard alone; no rim, net, stand, brackets, court or wall. Whole physical plate including its four square corners visible, keep the white board opaque."
+
+    },
+
+    {
+
+      "id": "table",
+
+      "名称": "乒乓球台",
+
+      "规格面": "ITTF · 比赛台面",
+
+      "文件": "table.webp",
+
+      "生成提示": "Photorealistic object cutout for a precision educational shape matching game. Generate ONE item only on a genuinely TRANSPARENT alpha background. The image is a carefully aligned orthographic studio capture with straight undistorted edges parallel to the canvas axes, enough transparent margin on all four sides. Center the complete object, make it as large and clean as possible. Soft even studio light on its material. Zero cast shadow, reflections, backdrop, gradients outside the object, illustrations, annotations, labels, captions, rulers, or watermarks. Do not draw a transparency checkerboard. A single regulation dark competition-blue table tennis table playing surface seen perfectly straight down. Horizontal rectangle 2740 by 1525 (width 1.797 times height). The white narrow border and thin long-axis horizontal doubles line are correctly located, with a very thin dark fine-mesh net crossing the midline vertically, spanning the short dimension; visually restrained, ending flush with the rim. Entire perfectly rectangular perimeter visible. No legs, wheels, protruding clamps, paddles, balls or people. Photorealistic subtle finely stippled blue laminate surface."
+
+    },
+
+    {
+
+      "id": "container",
+
+      "名称": "20 英尺集装箱",
+
+      "规格面": "20 英尺标准干货箱 · 外部侧面",
+
+      "文件": "container.webp",
+
+      "生成提示": "Photorealistic object cutout for a precision educational shape matching game. Generate ONE item only on a genuinely TRANSPARENT alpha background. The image is a carefully aligned orthographic studio capture with straight undistorted edges parallel to the canvas axes, enough transparent margin on all four sides. Center the complete object, make it as large and clean as possible. Soft even studio light on its material. Zero cast shadow, reflections, backdrop, gradients outside the object, illustrations, annotations, labels, captions, rulers, or watermarks. Do not draw a transparency checkerboard. A single 20-foot standard intermodal shipping container in restrained freight rust-red. EXACTLY ORTHOGRAPHIC LONG SIDE ELEVATION. Outer rectangle long width 6058 × height 2591, horizontal, aspect 2.338:1. Wall has realistic regularly spaced narrow vertical corrugations, four corner castings, top and bottom rails. Show only the whole long side, including corners. NO roof, end doors, wheels, floor or perspective, no deep shadow. Avoid large lettering."
+
+    },
+
+    {
+
+      "id": "card",
+
+      "名称": "银行卡",
+
+      "规格面": "ID-1 · 卡片正面",
+
+      "文件": "card.webp",
+
+      "生成提示": "Make a high-fidelity photorealistic game object cutout with genuine transparent alpha background. Front face of one realistic Chinese bank debit card, horizontal width 85.60 mm and height 53.98 mm, rounded PVC corners, deep teal and a fine flowing engraved guilloche wave design, a gold contact chip at left, contactless mark near the corner. Minimal text, no names, no bank logos and no account numbers. Present only the fully visible object. Orthographic camera perpendicular to the dimensioned face, centered and aligned level to image axes (zero rotation), NO perspective, no cropping, zero cast shadow, no background surface, no white rectangle, no checkerboard pattern, no labels or dimensions. Leave transparent breathing room around the complete outer silhouette. Keep realistic fine texture and material variation, unequivocally a photo and not a vector icon."
+
+    },
+
+    {
+
+      "id": "a5",
+
+      "名称": "A5 方格纸",
+
+      "规格面": "ISO 216 · 横版纸面",
+
+      "文件": "a5.webp",
+
+      "生成提示": "Use case: product-mockup. Generate a single realistic product cutout for a precise physical-size game. True orthographic top-down flatbed scan, all four physical edges parallel to the image borders, no perspective whatsoever. The whole object and every corner must be visible, with a narrow transparent margin on all four sides. One isolated object, entirely opaque inside its silhouette. Give it a real PNG transparent alpha background with absolutely nothing around it, no gray plate, no white background, no checkerboard pattern, no floor, no backdrop, no cast shadows, no hidden frame. Actual paper grain, crisp printing, even diffuse scan lighting. No hands, no tools, no props, no extra papers, no bent corners, no scene. One physical sheet of A5 squared graph paper, landscape 210 wide by 148 high. Warm white unbound paper, very fine pale cyan printed 5-mm grid comprised of roughly 42 columns and 29 rows of tiny square cells. Square corners, crisp flat continuous rectangular silhouette. No notebook, no binding, no holes, no extra marks or labels."
+
+    },
+
+    {
+
+      "id": "phone",
+
+      "名称": "iPhone X",
+
+      "规格面": "Apple · 机身正面",
+
+      "文件": "phone.webp",
+
+      "生成提示": "Make a high-fidelity photorealistic game object cutout with genuine transparent alpha background. Front face of a single original iPhone X handset, silver thin rim, black glass bezel and distinctive broad centered notch, 70.9 mm wide by 143.6 mm tall portrait. Screen lit with the classic vibrant magenta/red/blue abstract wallpaper. No text, no UI icons, no home button. Device viewed directly straight-on from above. Present only the fully visible object. Orthographic camera perpendicular to the dimensioned face, centered and aligned level to image axes (zero rotation), NO perspective, no cropping, zero cast shadow, no background surface, no white rectangle, no checkerboard pattern, no labels or dimensions. Leave transparent breathing room around the complete outer silhouette. Keep realistic fine texture and material variation, unequivocally a photo and not a vector icon."
+
+    },
+
+    {
+
+      "id": "coin",
+
+      "名称": "1 元硬币",
+
+      "规格面": "2019 年版人民币 · 面额面",
+
+      "文件": "coin.webp",
+
+      "生成提示": "Make a high-fidelity photorealistic game object cutout with genuine transparent alpha background. One circular 2019 issue Chinese renminbi 1 yuan coin, denomination face only viewed straight-on. Silvery nickel-plated metal, incuse fine detailing, large raised numeral 1, accurate small Chinese 元 at right, YI YUAN, numeric date 2019 at bottom. Show the full round outer rim. Photorealistic numismatic photography, no extruded thickness or cast shadow. Coin occupies a square. Present only the fully visible object. Orthographic camera perpendicular to the dimensioned face, centered and aligned level to image axes (zero rotation), NO perspective, no cropping, zero cast shadow, no background surface, no white rectangle, no checkerboard pattern, no labels or dimensions. Leave transparent breathing room around the complete outer silhouette. Keep realistic fine texture and material variation, unequivocally a photo and not a vector icon."
+
+    },
+
+    {
+
+      "id": "photo",
+
+      "名称": "6 英寸照片",
+
+      "规格面": "4 × 6 英寸 · 冲印面",
+
+      "文件": "photo.webp",
+
+      "生成提示": "Use case: product-mockup. Generate a single realistic product cutout for a precise physical-size game. True orthographic top-down flatbed scan, all four physical edges parallel to the image borders, no perspective whatsoever. The whole object and every corner must be visible, with a narrow transparent margin on all four sides. One isolated object, entirely opaque inside its silhouette. Give it a real PNG transparent alpha background with absolutely nothing around it, no gray plate, no white background, no checkerboard pattern, no floor, no backdrop, no cast shadows, no hidden frame. Actual paper grain, crisp printing, even diffuse scan lighting. No hands, no tools, no props, no extra papers, no bent corners, no scene. A single 4 by 6 inch glossy lab print, landscape exactly 3 wide by 2 high, square corners, narrow even white print border inside edges. On the print is a striking analog-color travel photograph of a quiet turquoise alpine lake surrounded by pine forest and mountains with a little ochre cabin and crisp blue sky, fine warm film grain. Only the one physical photo print, no things propping it. No text."
+
+    },
+
+    {
+
+      "id": "ace",
+
+      "名称": "扑克牌",
+
+      "规格面": "Bicycle · 厂商公称牌面",
+
+      "文件": "ace.webp",
+
+      "生成提示": "Use case: product-mockup. Generate a single realistic product cutout for a precise physical-size game. True orthographic top-down flatbed scan, all four physical edges parallel to the image borders, no perspective whatsoever. The whole object and every corner must be visible, with a narrow transparent margin on all four sides. One isolated object, entirely opaque inside its silhouette. Give it a real PNG transparent alpha background with absolutely nothing around it, no gray plate, no white background, no checkerboard pattern, no floor, no backdrop, no cast shadows, no hidden frame. Actual paper grain, crisp printing, even diffuse scan lighting. No hands, no tools, no props, no extra papers, no bent corners, no scene. A single ordinary ace of spades playing card, portrait 63 wide by 88 high, tiny consistent rounded corners, clean white opaque faces, tiny linen-finish playing-card texture. Black serif capital A with small black spade in the upper left, identical inverted index at the opposite lower right, one large black ornate but readable spade as central pip. No other indices, no maker, no additional cards. Flat and true-to-life."
+
+    },
+
+    {
+
+      "id": "can",
+
+      "名称": "可乐罐",
+
+      "规格面": "美版健怡 355 mL 细长罐 · 俯视最大外径",
+
+      "文件": "can.webp",
+
+      "生成提示": "Make a high-fidelity photorealistic game object cutout with genuine transparent alpha background. Orthographic directly top-down photographic cutout of a single silver aluminum cola beverage can top. True circular outer rim, closed oval pull tab and scored drink opening fully recognizable, brushed metallic silver highlights. Only the flat top face and rim, no side wall, perfectly circular outline. Present only the fully visible object. Orthographic camera perpendicular to the dimensioned face, centered and aligned level to image axes (zero rotation), NO perspective, no cropping, zero cast shadow, no background surface, no white rectangle, no checkerboard pattern, no labels or dimensions. Leave transparent breathing room around the complete outer silhouette. Keep realistic fine texture and material variation, unequivocally a photo and not a vector icon."
+
+    },
+
+    {
+
+      "id": "a6",
+
+      "名称": "A6 明信片",
+
+      "规格面": "ISO 216 · 邮寄面",
+
+      "文件": "a6.webp",
+
+      "生成提示": "Use case: product-mockup. Generate a single realistic product cutout for a precise physical-size game. True orthographic top-down flatbed scan, all four physical edges parallel to the image borders, no perspective whatsoever. The whole object and every corner must be visible, with a narrow transparent margin on all four sides. One isolated object, entirely opaque inside its silhouette. Give it a real PNG transparent alpha background with absolutely nothing around it, no gray plate, no white background, no checkerboard pattern, no floor, no backdrop, no cast shadows, no hidden frame. Actual paper grain, crisp printing, even diffuse scan lighting. No hands, no tools, no props, no extra papers, no bent corners, no scene. One A6 postcard back, landscape 148 wide by 105 high, square corners. Soft pale buff correspondence cardstock, delicate red and navy airmail ticks printed along edges, slim vertical central dividing line, three address lines on right, a single small nostalgic blue postage stamp printed or affixed at top right. Left for a short handwritten greeting in black ink. No object outside the card."
+
+    },
+
+    {
+
+      "id": "env",
+
+      "名称": "C5 信封",
+
+      "规格面": "C5 · 封口面",
+
+      "文件": "env.webp",
+
+      "生成提示": "Use case: product-mockup. Generate a single realistic product cutout for a precise physical-size game. True orthographic top-down flatbed scan, all four physical edges parallel to the image borders, no perspective whatsoever. The whole object and every corner must be visible, with a narrow transparent margin on all four sides. One isolated object, entirely opaque inside its silhouette. Give it a real PNG transparent alpha background with absolutely nothing around it, no gray plate, no white background, no checkerboard pattern, no floor, no backdrop, no cast shadows, no hidden frame. Actual paper grain, crisp printing, even diffuse scan lighting. No hands, no tools, no props, no extra papers, no bent corners, no scene. The closed back side of one C5 natural manila kraft paper mailing envelope, landscape 229 wide by 162 high. Show its clear folded triangular closure flap ending near center with subtle seams down to the two lower corners, believable folded kraft paper. No text, no postage stamp, no illustration, no adhesive strip hanging off it. Straight physical silhouette, four square corners."
+
+    },
+
+    {
+
+      "id": "pizza",
+
+      "名称": "12 英寸披萨",
+
+      "规格面": "必胜客美国标称直径 · 俯视",
+
+      "文件": "pizza.webp",
+
+      "生成提示": "Make a high-fidelity photorealistic game object cutout with genuine transparent alpha background. Orthographic bird's-eye food photograph of one whole round American 12 inch pepperoni pizza, fresh baked golden crust ring, mozzarella and pepperoni rounds, no removed slice. Very nearly circular, no tray, no other utensils, no garnish or bread outside outer circle, no cast shadow. Present only the fully visible object. Orthographic camera perpendicular to the dimensioned face, centered and aligned level to image axes (zero rotation), NO perspective, no cropping, zero cast shadow, no background surface, no white rectangle, no checkerboard pattern, no labels or dimensions. Leave transparent breathing room around the complete outer silhouette. Keep realistic fine texture and material variation, unequivocally a photo and not a vector icon."
+
+    },
+
+    {
+
+      "id": "airm3",
+
+      "名称": "MacBook Air",
+
+      "规格面": "Apple 13 英寸 M3（2024）· 合盖俯视",
+
+      "文件": "airm3.webp",
+
+      "生成提示": "Product-mockup for a real-size educational puzzle inventory: one single complete physical object in a perfectly orthographic, straight-down (or straight-on for a clock) catalog photograph. The viewing axis is exactly perpendicular to the object's face; keep horizontal & vertical edges parallel to canvas edges, no perspective and no foreshortening. Center its silhouette, include every edge, leave uniform transparent margins. A completely isolated PNG cutout with a REAL transparent alpha channel, no tabletop, no white plane, no gradient background, no checkerboard, no cast shadow. Even diffuse neutral studio light, finely detailed realistic material and plausible only markings printed on the object itself. No dimension text, captions, hands, extra objects, packaging, ruler or tools. A single closed silver Apple MacBook Air 13-inch M3 2024 viewed from exactly overhead, horizontal rectangle 304.1 mm wide by 215 mm from front to back. Minimal anodized silver aluminum lid, delicate cool metallic grain, rounded outer corners, small polished dark Apple logo centered, subtle linear hinge at back. Nothing else, no screen open, no accessories."
+
+    },
+
+    {
+
+      "id": "keyg915",
+
+      "名称": "罗技无线键盘",
+
+      "规格面": "Logitech G915 X LIGHTSPEED · 键盘俯视",
+
+      "文件": "keyg915.webp",
+
+      "生成提示": "Product-mockup for a real-size educational puzzle inventory: one single complete physical object in a perfectly orthographic, straight-down (or straight-on for a clock) catalog photograph. The viewing axis is exactly perpendicular to the object's face; keep horizontal & vertical edges parallel to canvas edges, no perspective and no foreshortening. Center its silhouette, include every edge, leave uniform transparent margins. A completely isolated PNG cutout with a REAL transparent alpha channel, no tabletop, no white plane, no gradient background, no checkerboard, no cast shadow. Even diffuse neutral studio light, finely detailed realistic material and plausible only markings printed on the object itself. No dimension text, captions, hands, extra objects, packaging, ruler or tools. A single Logitech G915 X LIGHTSPEED full-size black low-profile wireless mechanical gaming keyboard viewed straight down. Very wide narrow horizontal rectangle, 475 wide and 150 high, approx 3.17:1 ratio. Full US QWERTY layout, separate arrow cluster and numeric keypad on right, five vertical G keys left, brushed dark graphite aluminum top plate, classic horizontal metallic volume roller upper right and restrained cyan through-key illumination. No cable, wrist rest, mouse or hand. Frame & all outer corners fully visible."
+
+    },
+
+    {
+
+      "id": "curling",
+
+      "名称": "花岗岩冰壶",
+
+      "规格面": "Kays Common Green · 苏格兰花岗岩冰壶俯视实测",
+
+      "文件": "curling.webp",
+
+      "生成提示": "Product-mockup for a real-size educational puzzle inventory: one single complete physical object in a perfectly orthographic, straight-down (or straight-on for a clock) catalog photograph. The viewing axis is exactly perpendicular to the object's face; keep horizontal & vertical edges parallel to canvas edges, no perspective and no foreshortening. Center its silhouette, include every edge, leave uniform transparent margins. A completely isolated PNG cutout with a REAL transparent alpha channel, no tabletop, no white plane, no gradient background, no checkerboard, no cast shadow. Even diffuse neutral studio light, finely detailed realistic material and plausible only markings printed on the object itself. No dimension text, captions, hands, extra objects, packaging, ruler or tools. A single Kays Common Green granite curling stone viewed strictly overhead, with a single genuine bright red curved curling handle assembly visible from above and contained inside the silhouette. The outer body is a perfect solid circle of mottled coarse grey-green Scottish granite, polished outer rim, red polymer handle laid across its circular top cap in the horizontal direction. Real Olympic curling equipment, no ice and no broom. Circle must not be an ellipse, no oblique side view."
+
+    },
+
+    {
+
+      "id": "campuspad",
+
+      "名称": "国誉 B5 报告本",
+
+      "规格面": "KOKUYO Campus レ-50B · B5 报告纸面",
+
+      "文件": "campuspad.webp",
+
+      "生成提示": "Product-mockup for a real-size educational puzzle inventory: one single complete physical object in a perfectly orthographic, straight-down (or straight-on for a clock) catalog photograph. The viewing axis is exactly perpendicular to the object's face; keep horizontal & vertical edges parallel to canvas edges, no perspective and no foreshortening. Center its silhouette, include every edge, leave uniform transparent margins. A completely isolated PNG cutout with a REAL transparent alpha channel, no tabletop, no white plane, no gradient background, no checkerboard, no cast shadow. Even diffuse neutral studio light, finely detailed realistic material and plausible only markings printed on the object itself. No dimension text, captions, hands, extra objects, packaging, ruler or tools. One genuine-looking KOKUYO Campus B5 top-glued report pad seen perfectly straight above with the thin front cover flipped all the way BEHIND the pad so only one clean exposed writing sheet and slim navy blue binding strip at top are visible. Portrait 182 wide x 257 mm high. Straight square corners and extremely fine pale grey-blue ruled horizontal 6mm writing lines on opaque white japanese paper, around 35 lines. A discreet small header for date and title near the top. No spiral binding, no writing, no loose sheet beside it."
+
+    },
+
+    {
+
+      "id": "recordlp",
+
+      "名称": "12 英寸黑胶唱片",
+
+      "规格面": "RIAA 33⅓ 转 LP · 盘面外径标称 301.6 mm",
+
+      "文件": "recordlp.webp",
+
+      "生成提示": "Product-mockup for a real-size educational puzzle inventory: one single complete physical object in a perfectly orthographic, straight-down (or straight-on for a clock) catalog photograph. The viewing axis is exactly perpendicular to the object's face; keep horizontal & vertical edges parallel to canvas edges, no perspective and no foreshortening. Center its silhouette, include every edge, leave uniform transparent margins. A completely isolated PNG cutout with a REAL transparent alpha channel, no tabletop, no white plane, no gradient background, no checkerboard, no cast shadow. Even diffuse neutral studio light, finely detailed realistic material and plausible only markings printed on the object itself. No dimension text, captions, hands, extra objects, packaging, ruler or tools. One classic jet-black 12 inch long-playing vinyl record, seen flat from directly above, perfectly circular 301.6 mm diameter with tiny real spindle hole at center. Beautiful extremely fine concentric grooves and subtle radial reflected light reveal a truly vinyl texture, subtle divisions between tracks. A simple golden-ivory paper label in the middle with sparse tiny type and the understated title 'SIDE A', no sleeve, no turntable, no dust brush. Keep the central spindle hole tiny."
+
+    },
+
+    {
+
+      "id": "dartboard",
+
+      "名称": "比赛飞镖盘",
+
+      "规格面": "Winmau Blade 6 · 完整盘面",
+
+      "文件": "dartboard.webp",
+
+      "生成提示": "A carefully aligned orthographic photorealistic studio cutout for a tabletop shape-matching game. Generate exactly one complete object with a genuinely transparent alpha background. All four edges parallel to the axes, or a perfectly round circle as requested. Center it large, add a narrow transparent margin on every side; retain the whole physical outline. Soft even light with realistic material detail. No perspective, visible lateral faces, cast shadows or glow outside the silhouette. No background, scene, graphic overlay, watermark, caption, rulers, scale marks or labels added by the photographer. One standard regulation 450 mm bristle dartboard seen straight-on from its front; true circular silhouette, twenty evenly sized radially alternating black and warm ivory sisal sectors, thin red and green double and treble rings, red bull inside green circle, classic black outer circumference with white upright wire numerals, 20 at top. Recognizable real sports equipment in normal use condition; do not insert darts, include wall mount or show surrounding wall."
+
+    },
+
+    {
+
+      "id": "smallcrate",
+
+      "名称": "小周转箱",
+
+      "规格面": "AUER EG 43/32 · 俯视外廓",
+
+      "文件": "smallcrate.webp",
+
+      "生成提示": "Photorealistic object cutout for a precision educational shape matching game. Generate ONE item only on a genuinely TRANSPARENT alpha background. The image is a carefully aligned orthographic studio capture with straight undistorted edges parallel to the canvas axes, enough transparent margin on all four sides. Center the complete object, make it as large and clean as possible. Soft even studio light on its material. Zero cast shadow, reflections, backdrop, gradients outside the object, illustrations, annotations, labels, captions, rulers, or watermarks. Do not draw a transparency checkerboard. A single open grey-blue moulded polypropylene AUER style Euro-standard small shipping tote, seen EXACTLY from directly overhead looking down into the empty crate. Outer silhouette horizontal 400 width × 300 depth (4:3). A lightly reinforced rim with subtle rounded corners, two short rim handhold slots, clearly visible flat grey moulded interior floor. Compact deep basket, a dark narrow inner wall around its floor, entirely inside the outer silhouette. No outside wall or front elevation."
+
+    },
+
+    {
+
+      "id": "wafer300",
+
+      "名称": "300 mm 硅晶圆",
+
+      "规格面": "Siltronic · 双面抛光硅片的圆面",
+
+      "文件": "wafer300.webp",
+
+      "生成提示": "A carefully aligned orthographic photorealistic studio cutout for a tabletop shape-matching game. Generate exactly one complete object with a genuinely transparent alpha background. All four edges parallel to the axes, or a perfectly round circle as requested. Center it large, add a narrow transparent margin on every side; retain the whole physical outline. Soft even light with realistic material detail. No perspective, visible lateral faces, cast shadows or glow outside the silhouette. No background, scene, graphic overlay, watermark, caption, rulers, scale marks or labels added by the photographer. One unpatterned double-side polished single-crystal silicon semiconductor wafer exactly overhead, nominal 300 mm circular diameter. Mirror-polished graphite gray metal-like silicon with a pale blue and subtle violet reflected studio-light band, smooth real material, small orientation notch at bottom edge, the remainder a clean perfect circle. No die patterns, holes, cut microchips, center label, CD-like printed rings or equipment."
+
+    },
+
+    {
+
+      "id": "drumskin",
+
+      "名称": "14 英寸军鼓鼓皮",
+
+      "规格面": "Remo Ambassador BA-0114-00 · 标称鼓面直径",
+
+      "文件": "drumskin.webp",
+
+      "生成提示": "A carefully aligned orthographic photorealistic studio cutout for a tabletop shape-matching game. Generate exactly one complete object with a genuinely transparent alpha background. All four edges parallel to the axes, or a perfectly round circle as requested. Center it large, add a narrow transparent margin on every side; retain the whole physical outline. Soft even light with realistic material detail. No perspective, visible lateral faces, cast shadows or glow outside the silhouette. No background, scene, graphic overlay, watermark, caption, rulers, scale marks or labels added by the photographer. One Remo-style muted white coated 14-inch snare drum batter head seen directly above; perfectly circular with a very narrow silver flesh hoop, subtly granular coating and subtle real central stick wear, small discreet black manufacturer's mark near twelve o'clock. Loose bare drumhead only. No shell, tension rods, drumsticks, extra rings, kit or background."
+
+    },
+
+    {
+
+      "id": "crate",
+
+      "名称": "欧标周转箱",
+
+      "规格面": "AUER EG 64/17 · 俯视外廓",
+
+      "文件": "crate.webp",
+
+      "生成提示": "Photorealistic object cutout for a precision educational shape matching game. Generate ONE item only on a genuinely TRANSPARENT alpha background. The image is a carefully aligned orthographic studio capture with straight undistorted edges parallel to the canvas axes, enough transparent margin on all four sides. Center the complete object, make it as large and clean as possible. Soft even studio light on its material. Zero cast shadow, reflections, backdrop, gradients outside the object, illustrations, annotations, labels, captions, rulers, or watermarks. Do not draw a transparency checkerboard. A single large low open grey industrial Euro-standard AUER style injection-molded polypropylene storage crate seen EXACTLY directly overhead looking into the open top. Its rim is horizontal width 600 by height 400 (3:2); pronounced exterior rim, closed flat interior floor, fine moulding ridges and rib detail. Medium cool grey. The rectangular bottom seen within its rectangular rim. No exterior front wall, no side elevation."
+
+    },
+
+    {
+
+      "id": "a2",
+
+      "名称": "A2 海报",
+
+      "规格面": "ISO 216 · 竖版印刷面",
+
+      "文件": "a2.webp",
+
+      "生成提示": "Use case: product-mockup. Generate a single realistic product cutout for a precise physical-size game. True orthographic top-down flatbed scan, all four physical edges parallel to the image borders, no perspective whatsoever. The whole object and every corner must be visible, with a narrow transparent margin on all four sides. One isolated object, entirely opaque inside its silhouette. Give it a real PNG transparent alpha background with absolutely nothing around it, no gray plate, no white background, no checkerboard pattern, no floor, no backdrop, no cast shadows, no hidden frame. Actual paper grain, crisp printing, even diffuse scan lighting. No hands, no tools, no props, no extra papers, no bent corners, no scene. One physical A2 exhibition poster, tall portrait 420 wide by 594 high, crisp square corners. Full bleed original warm sunny vermilion and deep navy architectural stairway screenprint applied on a slightly textured cream offset stock. Ink visibly on physical paper. Small, tasteful editorial title 'STEPS', no more typography. Edges touch full printed art. No frame."
+
+    },
+
+    {
+
+      "id": "half",
+
+      "名称": "半托盘",
+
+      "规格面": "EPAL 6 · 俯视外廓",
+
+      "文件": "half.webp",
+
+      "生成提示": "Photorealistic object cutout for a precision educational shape matching game. Generate ONE item only on a genuinely TRANSPARENT alpha background. The image is a carefully aligned orthographic studio capture with straight undistorted edges parallel to the canvas axes, enough transparent margin on all four sides. Center the complete object, make it as large and clean as possible. Soft even studio light on its material. Zero cast shadow, reflections, backdrop, gradients outside the object, illustrations, annotations, labels, captions, rulers, or watermarks. Do not draw a transparency checkerboard. A European EPAL 6 industrial wooden HALF pallet seen exactly straight down. Rectangle horizontal, outer width 800 by height 600 (4:3). Pale timber deck of closely arranged parallel planks, few narrow gaps with underneath crosspieces visible, realistic small recessed nail marks. All edges of the footprint horizontal or vertical. No visible front or side face."
+
+    },
+
+    {
+
+      "id": "dgtchess",
+
+      "名称": "国际象棋棋盘",
+
+      "规格面": "DGT Smart Board · 带坐标款盘面",
+
+      "文件": "dgtchess.webp",
+
+      "生成提示": "A carefully aligned orthographic photorealistic studio cutout for a tabletop shape-matching game. Generate exactly one complete object with a genuinely transparent alpha background. All four edges parallel to the axes, or a perfectly round circle as requested. Center it large, add a narrow transparent margin on every side; retain the whole physical outline. Soft even light with realistic material detail. No perspective, visible lateral faces, cast shadows or glow outside the silhouette. No background, scene, graphic overlay, watermark, caption, rulers, scale marks or labels added by the photographer. One square DGT Smart Board style electronic international chessboard seen exactly overhead, 520 by 520 mm square. Precisely EIGHT by EIGHT alternating rich brown walnut and light maple wood-tone squares, at bottom right light square, on a medium-brown flush wooden-look border; discreet coordinates along edges. Empty chessboard only with zero pieces, no clock, cable or other accessories. Opaque and perfectly square."
+
+    },
+
+    {
+
+      "id": "casecabin",
+
+      "名称": "硬壳登机箱",
+
+      "规格面": "RIMOWA Essential Cabin · 收回拉杆的正面外廓",
+
+      "文件": "casecabin.webp",
+
+      "生成提示": "A carefully aligned orthographic photorealistic studio cutout for a tabletop shape-matching game. Generate exactly one complete object with a genuinely transparent alpha background. All four edges parallel to the axes, or a perfectly round circle as requested. Center it large, add a narrow transparent margin on every side; retain the whole physical outline. Soft even light with realistic material detail. No perspective, visible lateral faces, cast shadows or glow outside the silhouette. No background, scene, graphic overlay, watermark, caption, rulers, scale marks or labels added by the photographer. One RIMOWA Essential Cabin matte dark-charcoal polycarbonate carry-on suitcase seen exactly straight-on from the broad front. Portrait outline including wheels, 390 mm wide by 550 mm tall. Distinct close parallel vertical grooves, recognizable softly rounded shell, two small visible dark double caster wheels below and retracted top handle. No extended handle, no dangling luggage tags, no perspective or side panel."
+
+    },
+
+    {
+
+      "id": "induction",
+
+      "名称": "四区电磁灶",
+
+      "规格面": "博世 PUE611BB5E · 嵌入式玻璃灶面",
+
+      "文件": "induction.webp",
+
+      "生成提示": "A carefully aligned orthographic photorealistic studio cutout for a tabletop shape-matching game. Generate exactly one complete object with a genuinely transparent alpha background. All four edges parallel to the axes, or a perfectly round circle as requested. Center it large, add a narrow transparent margin on every side; retain the whole physical outline. Soft even light with realistic material detail. No perspective, visible lateral faces, cast shadows or glow outside the silhouette. No background, scene, graphic overlay, watermark, caption, rulers, scale marks or labels added by the photographer. One Bosch series 4 type 60 cm four-zone induction hob, exactly overhead. Whole black frameless ceramic-glass rectangle 592 mm wide by 522 high, tiny rounded corners, four clean lightly outlined round cooking zones of different diameters in a two by two arrangement, small white touch controls at bottom center. Mild realistic glass reflections inside the glass only. No pots, food, cabinets or worktop."
+
+    },
+
+    {
+
+      "id": "a1",
+
+      "名称": "A1 建筑图纸",
+
+      "规格面": "ISO 216 · 横版图面",
+
+      "文件": "a1.webp",
+
+      "生成提示": "Use case: product-mockup. Generate a single realistic product cutout for a precise physical-size game. True orthographic top-down flatbed scan, all four physical edges parallel to the image borders, no perspective whatsoever. The whole object and every corner must be visible, with a narrow transparent margin on all four sides. One isolated object, entirely opaque inside its silhouette. Give it a real PNG transparent alpha background with absolutely nothing around it, no gray plate, no white background, no checkerboard pattern, no floor, no backdrop, no cast shadows, no hidden frame. Actual paper grain, crisp printing, even diffuse scan lighting. No hands, no tools, no props, no extra papers, no bent corners, no scene. A single physical architectural drawing sheet A1, horizontal 841 wide by 594 high. Premium realistic plan print: black and grey finely inked floorplan of a single-storey modern community library, masonry wall section hatching, furniture in plan, door arcs, fine section grid, with a narrow drawing title block in lower right. Precise black technical linework and a subtle light warm grey paper edge. No other paper, no props, no decorative marginal dimensions outside sheet."
+
+    },
+
+    {
+
+      "id": "studplate",
+
+      "名称": "大号积木底板",
+
+      "规格面": "乐高 Classic 11024 · 48 × 48 颗粒，厂家标称板面",
+
+      "文件": "studplate.webp",
+
+      "生成提示": "A carefully aligned orthographic photorealistic studio cutout for a tabletop shape-matching game. Generate exactly one complete object with a genuinely transparent alpha background. All four edges parallel to the axes, or a perfectly round circle as requested. Center it large, add a narrow transparent margin on every side; retain the whole physical outline. Soft even light with realistic material detail. No perspective, visible lateral faces, cast shadows or glow outside the silhouette. No background, scene, graphic overlay, watermark, caption, rulers, scale marks or labels added by the photographer. Single LEGO Classic Light Bluish Gray 48-by-48-stud baseplate, perfectly square, exactly straight down. Dense regular rectilinear array of 48 rows by 48 columns of identical small circular embossed studs; no other bricks or accessories. Smooth cool-grey injection-molded ABS plastic and tiny local highlights/shadows on the studs. Whole square baseplate fills most of frame, just transparent margin."
+
+    },
+
+    {
+
+      "id": "washer",
+
+      "名称": "滚筒洗衣机",
+
+      "规格面": "博世 WAN28250GB · 标准安装高度的正面",
+
+      "文件": "washer.webp",
+
+      "生成提示": "A carefully aligned orthographic photorealistic studio cutout for a tabletop shape-matching game. Generate exactly one complete object with a genuinely transparent alpha background. All four edges parallel to the axes, or a perfectly round circle as requested. Center it large, add a narrow transparent margin on every side; retain the whole physical outline. Soft even light with realistic material detail. No perspective, visible lateral faces, cast shadows or glow outside the silhouette. No background, scene, graphic overlay, watermark, caption, rulers, scale marks or labels added by the photographer. One freestanding white Bosch Series 4 front-loader washing machine seen straight-on in FRONT elevation. The whole white cabinet is a tall upright rectangular silhouette 598 by 845 mm. Distinct big dark circular glass door centered in the lower two thirds with brushed grey/silver rim, detergent drawer on upper left, program dial near top middle and black digital display at right, a low white kick strip. No feet protruding, no side panels in view, no laundry or floor."
+
+    },
+
+    {
+
+      "id": "a0",
+
+      "名称": "A0 工程图",
+
+      "规格面": "ISO 216 · 横版图面",
+
+      "文件": "a0.webp",
+
+      "生成提示": "Use case: product-mockup. Generate a single realistic product cutout for a precise physical-size game. True orthographic top-down flatbed scan, all four physical edges parallel to the image borders, no perspective whatsoever. The whole object and every corner must be visible, with a narrow transparent margin on all four sides. One isolated object, entirely opaque inside its silhouette. Give it a real PNG transparent alpha background with absolutely nothing around it, no gray plate, no white background, no checkerboard pattern, no floor, no backdrop, no cast shadows, no hidden frame. Actual paper grain, crisp printing, even diffuse scan lighting. No hands, no tools, no props, no extra papers, no bent corners, no scene. A single horizontal A0 engineering blueprint sheet 1189 wide by 841 high. A believable real dark Prussian-blue diazotype from the midcentury showing detailed white technical projections of a small electric motor and gearbox with circular gears, shafts, exploded engineering detail, fine engineering lineweight, narrow white drafting border and a small printed title block in bottom right. Full rectangular blue sheet with square corners, no rolls."
+
+    },
+
+    {
+
+      "id": "television",
+
+      "名称": "65 英寸电视",
+
+      "规格面": "三星 Q60D 65″ · 不含底座的机身正面",
+
+      "文件": "television.webp",
+
+      "生成提示": "A carefully aligned orthographic photorealistic studio cutout for a tabletop shape-matching game. Generate exactly one complete object with a genuinely transparent alpha background. All four edges parallel to the axes, or a perfectly round circle as requested. Center it large, add a narrow transparent margin on every side; retain the whole physical outline. Soft even light with realistic material detail. No perspective, visible lateral faces, cast shadows or glow outside the silhouette. No background, scene, graphic overlay, watermark, caption, rulers, scale marks or labels added by the photographer. One black ultra-slim 65 inch flat-screen television panel mounted as if on a wall, but the wall is fully absent. Straight-on orthographic front view, outer shell ratio 1450.9 × 831.4 horizontal. Thin black bezel and small lower trim give the physical TV a visible perimeter. The screen is ON showing a serene natural original photograph of a sharp green island, calm blue lake and pale sky. No interface, menus, channel lettering or other text; no base, feet, cables or surrounding room."
+
+    },
+
+    {
+
+      "id": "cubeshelf",
+
+      "名称": "八格书架",
+
+      "规格面": "宜家 KALLAX 802.758.87 · 竖放正面",
+
+      "文件": "cubeshelf.webp",
+
+      "生成提示": "A carefully aligned orthographic photorealistic studio cutout for a tabletop shape-matching game. Generate exactly one complete object with a genuinely transparent alpha background. All four edges parallel to the axes, or a perfectly round circle as requested. Center it large, add a narrow transparent margin on every side; retain the whole physical outline. Soft even light with realistic material detail. No perspective, visible lateral faces, cast shadows or glow outside the silhouette. No background, scene, graphic overlay, watermark, caption, rulers, scale marks or labels added by the photographer. One white IKEA KALLAX eight-cube freestanding shelf standing vertically. Absolutely frontal elevation, outer dimensions 765 mm wide × 1465 mm high. Exactly two columns and four rows of identical square compartments with white dividers and heavier white perimeter frame. Inside the cubbies: some neatly arranged real book spines in muted brick, blue, green, cream and two fitted woven storage inserts, without a visible room behind. All contents entirely within shelf outline, nothing on top, no base legs."
+
+    },
+
+    {
+
+      "id": "desktop120",
+
+      "名称": "120 cm 桌板",
+
+      "规格面": "宜家 LAGKAPTEN 504.606.69 · 白染橡木纹桌面",
+
+      "文件": "desktop120.webp",
+
+      "生成提示": "A carefully aligned orthographic photorealistic studio cutout for a tabletop shape-matching game. Generate exactly one complete object with a genuinely transparent alpha background. All four edges parallel to the axes, or a perfectly round circle as requested. Center it large, add a narrow transparent margin on every side; retain the whole physical outline. Soft even light with realistic material detail. No perspective, visible lateral faces, cast shadows or glow outside the silhouette. No background, scene, graphic overlay, watermark, caption, rulers, scale marks or labels added by the photographer. One loose LAGKAPTEN style white-stained oak-effect desk tabletop, whole upper face directly overhead, horizontal rectilinear 1200 mm wide and 600 mm high, exact 2:1 silhouette. A smooth understated pale whitewashed oak veneer with fine even oak grain running horizontally, tidy industrial laminated edges barely visible within perimeter. Clear straight-edged rectangular panel. No legs or drilled holes visible on top, no objects on the desk, no room."
+
+    },
+
+    {
+
+      "id": "door",
+
+      "名称": "室内门",
+
+      "规格面": "Howdens 1981 × 762 门扇 · 正面",
+
+      "文件": "door.webp",
+
+      "生成提示": "Photorealistic object cutout for a precision educational shape matching game. Generate ONE item only on a genuinely TRANSPARENT alpha background. The image is a carefully aligned orthographic studio capture with straight undistorted edges parallel to the canvas axes, enough transparent margin on all four sides. Center the complete object, make it as large and clean as possible. Soft even studio light on its material. Zero cast shadow, reflections, backdrop, gradients outside the object, illustrations, annotations, labels, captions, rulers, or watermarks. Do not draw a transparency checkerboard. A single white painted soft-satin moulded Dordogne cottage-style interior DOOR LEAF. EXACTLY straight-on frontal orthographic product photograph, tall portrait rectangle, width 762 by height 1981 (0.385:1). Subtly warm white paint, clean timber texture, attractive narrow vertical cottage-style recessed grooves, distinct grooves with small local shadows. Door slab only, four square corners on pixel axes. No doorframe, wall, floor, hinges or protruding handle."
+
+    },
+
+    {
+
+      "id": "solarpv",
+
+      "名称": "单晶光伏板",
+
+      "规格面": "晶科 Tiger Neo 54HL4R-B · 受光面",
+
+      "文件": "solarpv.webp",
+
+      "生成提示": "One photorealistic material-rich catalog cutout for a physical-scale puzzle. Orthographic camera exactly perpendicular to the specified face, centered, aligned to canvas axes. All edges fully visible, no perspective, no extruded side faces, no shadow outside the silhouette. True RGBA transparency all around, not a mock checkerboard or white background, narrow transparent padding. No rulers, captions, watermark or extra props. One rectangular Jinko-style black monocrystalline photovoltaic module, front-facing portrait 1134:1762. Slim anodized dark aluminium perimeter, uninterrupted dense regular array of 108 black-blue half cells in 6 columns and 18 rows, divided at the midline. Hairline metallic busbars, restrained glass glints, readable cell tessellation. No scenery, no supports."
+
+    },
+
+    {
+
+      "id": "mat",
+
+      "名称": "比赛柔道垫",
+
+      "规格面": "IJF 比赛垫 · 上表面",
+
+      "文件": "mat.webp",
+
+      "生成提示": "Photorealistic object cutout for a precision educational shape matching game. Generate ONE item only on a genuinely TRANSPARENT alpha background. The image is a carefully aligned orthographic studio capture with straight undistorted edges parallel to the canvas axes, enough transparent margin on all four sides. Center the complete object, make it as large and clean as possible. Soft even studio light on its material. Zero cast shadow, reflections, backdrop, gradients outside the object, illustrations, annotations, labels, captions, rulers, or watermarks. Do not draw a transparency checkerboard. A single warm yellow-gold IJF competition judo tatami mat tile seen EXACTLY directly overhead. Horizontal rectangle width 2000 × height 1000, 2:1. The entire real top face is opaque with fine densely woven rice-straw-pattern embossed vinyl, convincingly tactile up close, crisp straight square-edged perimeter. No logo, writing, interlocking edges, neighboring tiles, side thickness, people or environment."
+
+    },
+
+    {
+
+      "id": "fridge",
+
+      "名称": "对开门冰箱",
+
+      "规格面": "LG LRSXS2706S · 关门正面含顶部铰链",
+
+      "文件": "fridge.webp",
+
+      "生成提示": "One photorealistic material-rich catalog cutout for a physical-scale puzzle. Orthographic camera exactly perpendicular to the specified face, centered, aligned to canvas axes. All edges fully visible, no perspective, no extruded side faces, no shadow outside the silhouette. True RGBA transparency all around, not a mock checkerboard or white background, narrow transparent padding. No rulers, captions, watermark or extra props. Direct front elevation of one closed LG LRSXS2706S stainless-steel side-by-side fridge, width 912 to height 1790, two unequal tall vertical doors, left door narrow with black inset rectangular ice/water dispenser around mid-height, right door wide. Flat brushed silver stainless steel, hidden pocket handles, near-rectangular outline, small lower dark kickplate. No magnets, exposed side, kitchen or external handles."
+
+    },
+
+    {
+
+      "id": "classboard",
+
+      "名称": "教室磁性白板",
+
+      "规格面": "Nobo Premium Plus 1915149 · 含边框正面",
+
+      "文件": "classboard.webp",
+
+      "生成提示": "One photorealistic material-rich catalog cutout for a physical-scale puzzle. Orthographic camera exactly perpendicular to the specified face, centered, aligned to canvas axes. All edges fully visible, no perspective, no extruded side faces, no shadow outside the silhouette. True RGBA transparency all around, not a mock checkerboard or white background, narrow transparent padding. No rulers, captions, watermark or extra props. Straight-on view of one wide wall whiteboard, full rectangular aluminium edge, ratio 1810:1199, four gray corner caps, white glossy dry-erase enamel. A small understated blue-marker triangle and a couple of black geometric arcs near upper left, faint ghost of an erased line. Most face blank. No marker tray protruding outside frame, no detached markers, no wall."
+
+    },
+
+    {
+
+      "id": "singlebed",
+
+      "名称": "单人床垫",
+
+      "规格面": "宜家 VESTERÖY 英规单人款 · 俯视面",
+
+      "文件": "singlebed.webp",
+
+      "生成提示": "One photorealistic material-rich catalog cutout for a physical-scale puzzle. Orthographic camera exactly perpendicular to the specified face, centered, aligned to canvas axes. All edges fully visible, no perspective, no extruded side faces, no shadow outside the silhouette. True RGBA transparency all around, not a mock checkerboard or white background, narrow transparent padding. No rulers, captions, watermark or extra props. Direct overhead view of one narrow IKEA VESTERÖY pocket sprung single mattress, bare without sheets, cushions or bed frame, aspect width 900 to height 1900. Soft ivory knitted tick surface with three subtle straight parallel transverse stitched comfort zones, pale blue-grey edge piping, slightly rounded corners. No sidewall visible."
+
+    },
+
+    {
+
+      "id": "tractorwheel",
+
+      "名称": "拖拉机后轮",
+
+      "规格面": "特瑞堡 TM600 460/85R38 · 含轮毂正面标称外径",
+
+      "文件": "tractorwheel.webp",
+
+      "生成提示": "One isolated large complete agricultural tractor wheel, Trelleborg TM600 460/85R38, seen directly perpendicular to its circular outer face in true orthographic front elevation. Beautiful realistic black rubber agricultural tire, chunky angled field tread lugs wrapping around the sidewall, earthy orange-red painted STEEL DISH wheel rim fully closing the center, circular hub and a small cluster of bolt heads. It is an assembled complete solid-faced round wheel, not an empty donut, no visible tractor. Keep lateral profile round centered and fully visible with narrow breathing room. Smooth studio illumination and realistic fine material texture, genuine transparent PNG alpha outside the full silhouette, no background, no extruded perspective or cast shadow, no visible floor, labels or captions."
+
+    },
+
+    {
+
+      "id": "poolnine",
+
+      "名称": "九英尺美式台球桌",
+
+      "规格面": "Brunswick Black Wolf Pro 9 英尺 · 俯视外廓",
+
+      "文件": "poolnine.webp",
+
+      "生成提示": "One photorealistic material-rich catalog cutout for a physical-scale puzzle. Orthographic camera exactly perpendicular to the specified face, centered, aligned to canvas axes. All edges fully visible, no perspective, no extruded side faces, no shadow outside the silhouette. True RGBA transparency all around, not a mock checkerboard or white background, narrow transparent padding. No rulers, captions, watermark or extra props. True zenith overhead photograph of one Brunswick Black Wolf Pro 9ft pool table, overall outline width 113.25 inches by height 63.25 inches aligned horizontally. Matte black rails with small white sights, dark emerald green billiard felt, exactly six small dark leather pockets (four at corners and one centered on EACH long rail). Add a small triangle cluster of nine colorful pool balls on green felt near right third and one white cue ball on left. No table legs, no sticks outside, no surrounding floor."
+
+    },
+
+    {
+
+      "id": "ply",
+
+      "名称": "胶合板",
+
+      "规格面": "WISA 云杉胶合板 · 2440 型板面",
+
+      "文件": "ply.webp",
+
+      "生成提示": "Photorealistic object cutout for a precision educational shape matching game. Generate ONE item only on a genuinely TRANSPARENT alpha background. The image is a carefully aligned orthographic studio capture with straight undistorted edges parallel to the canvas axes, enough transparent margin on all four sides. Center the complete object, make it as large and clean as possible. Soft even studio light on its material. Zero cast shadow, reflections, backdrop, gradients outside the object, illustrations, annotations, labels, captions, rulers, or watermarks. Do not draw a transparency checkerboard. A single flat rectangular real WISA-style Nordic spruce plywood sheet, entire TOP FACE viewed exactly directly overhead, width 2440 by height 1220, horizontal 2:1. Pale natural honey blonde wood, long horizontal realistic spruce-grain ribbons, modest knots, gentle veneer joins. All four exact corners visible, machine-cut straight outline. Do not show a stack, a close-up of a corner, a side edge, legs, frame or a setting."
+
+    },
+
+    {
+
+      "id": "flagone",
+
+      "名称": "一号五星红旗",
+
+      "规格面": "国旗通用一号规格 · 展平旗面",
+
+      "文件": "flagone.webp",
+
+      "生成提示": "One photorealistic material-rich catalog cutout for a physical-scale puzzle. Orthographic camera exactly perpendicular to the specified face, centered, aligned to canvas axes. All edges fully visible, no perspective, no extruded side faces, no shadow outside the silhouette. True RGBA transparency all around, not a mock checkerboard or white background, narrow transparent padding. No rulers, captions, watermark or extra props. An accurate official national flag of China laid perfectly flat, viewed perpendicular, horizontal width to height ratio exactly 3:2. Photographic close high-fidelity red woven nylon cloth with subtle stitching, NO ripples. Exactly five yellow FIVE-POINTED stars in upper hoist quarter: the one large star centered at one sixth of flag width and one quarter of height, point directly up; four SEPARATE smaller stars in an arc to the right of the large star, each with one point aimed at the center of the large star. Match official PRC flag proportions and colors, no extra emblems or words. Thin white hoist seam permitted. Transparent around a complete straight-edged rectangular flag, no flagpole."
+
+    },
+
+    {
+
+      "id": "discusring",
+
+      "名称": "铁饼投掷圈",
+
+      "规格面": "世界田联 TR32 · 圈内混凝土投掷面",
+
+      "文件": "discusring.webp",
+
+      "生成提示": "One photorealistic material-rich catalog cutout for a physical-scale puzzle. Orthographic camera exactly perpendicular to the specified face, centered, aligned to canvas axes. All edges fully visible, no perspective, no extruded side faces, no shadow outside the silhouette. True RGBA transparency all around, not a mock checkerboard or white background, narrow transparent padding. No rulers, captions, watermark or extra props. Zenith photograph of a single circular 2.50 m diameter track-and-field discus throwing surface, fully filled solid pale gray concrete, delicate natural concrete trowel grain, a very fine and faint rim edge, one tiny flush central survey point. Perfect round disc precisely face-on and unmarked. No large painted lines, no sector lines, no stopboard, no cage, no grass or stadium around it. Interior is completely opaque solid concrete; outside entire circle transparent."
+
+    },
+
+    {
+
+      "id": "juterug",
+
+      "名称": "黄麻客厅地毯",
+
+      "规格面": "宜家 LOHALS 200×300 款 · 毯面",
+
+      "文件": "juterug.webp",
+
+      "生成提示": "One photorealistic material-rich catalog cutout for a physical-scale puzzle. Orthographic camera exactly perpendicular to the specified face, centered, aligned to canvas axes. All edges fully visible, no perspective, no extruded side faces, no shadow outside the silhouette. True RGBA transparency all around, not a mock checkerboard or white background, narrow transparent padding. No rulers, captions, watermark or extra props. Direct overhead true orthographic photograph of a single natural flatwoven jute living room rug, laid out landscape 3000:2000, straight square sides. IKEA LOHALS style, warm natural honey and straw fibers braided into close fine parallel ribs, subtle organic flecks, tightly bound ends, no long fringe. Strong rich woven surface visible, no decorative print, no room or floor."
+
+    },
+
+    {
+
+      "id": "cinemascreen",
+
+      "名称": "120 英寸投影幕",
+
+      "规格面": "Elite Screens ER120WH2 · 含固定黑框正面",
+
+      "文件": "cinemascreen.webp",
+
+      "生成提示": "One photorealistic material-rich catalog cutout for a physical-scale puzzle. Orthographic camera exactly perpendicular to the specified face, centered, aligned to canvas axes. All edges fully visible, no perspective, no extruded side faces, no shadow outside the silhouette. True RGBA transparency all around, not a mock checkerboard or white background, narrow transparent padding. No rulers, captions, watermark or extra props. Straight-on front elevation of one rectangular home cinema fixed-frame projection screen, overall width 2777 to height 1614 with a matte black velvet border 60 mm wide on all four sides, inner 16:9 image area. The screen is displaying an original cinematic still of a small sailboat in a copper sunset over a deep blue tranquil sea with dark coastal hills, no lettering, no logos. The only physical object is the entire screen, no housing, stand, cords, visible wall or controls, no outside glow or shadow."
+
+    }
+
+  ]
+
+}

@@ -1,164 +1,354 @@
-/* One SVG unit remains one CSS pixel. Only rigid motions are applied to ink. */
+/* Compare game faces in millimetres. Only the calibrated view uses physical pixels. */
 (() => {
-  "use strict";
-  const $ = id => document.getElementById(id);
-  const stage = $("stage"), svg = $("actual");
-  const art = $("original"), standard = $("standard"), photo = $("reference-photo");
-  const cm = mm => (mm / 10).toFixed(1);
-  const translate = (x, y) => "translate(" + x + " " + y + ")";
+  'use strict';
 
-  function mark(parent, type, attrs) {
-    const node = document.createElementNS(svg.namespaceURI, type);
-    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
-    parent.append(node);
+  const paper = {w: 210, h: 297};
+  const box = {length: 12032, width: 2352, height: 2395};
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const number = new Intl.NumberFormat('zh-CN', {maximumFractionDigits: 2});
+  let root, model, subject, view, rotated, filled, animator, frame, renderKey;
+  let serial = 0;
+  const find = selector => root.querySelector(selector);
+
+  function element(tag, attributes, parent) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    return parent.appendChild(node);
   }
 
-  function heading(match, m) {
-    const item = match?.item, a4 = item?.model === "A4";
-    const line = m.shape === "line", circle = m.shape === "circle";
-    const edge = item?.view === "短边长度" ? "短边" : "长边";
-    const name = item?.name || "暂无相近尺寸";
-    let description = match ? window.ExhibitCatalog.describe(match) :
-      "就用你画的尺寸，试试在一张 A4 纸上能排几个。";
-    if (a4 && line) {
-      const delta = Math.round(m.lengthMm - match.geometry.widthMm);
-      description = delta === 0 ? "你画的线，和纸的" + edge + "几乎一样长。" :
-        "你画的线，比纸的" + edge + (delta < 0 ? "短" : "长") + "约 " + Math.abs(delta) + " 毫米。";
-    }
-    $("object-name").textContent = name;
-    $("object-name").classList.toggle("long-name", name.length > 14);
-    $("object-description").textContent = description;
-    const measured = line ? cm(m.lengthMm) : circle ? "直径约 " + cm(m.diameterMm) :
-      cm(m.sideXmm ?? m.widthMm) + " × " + cm(m.sideYmm ?? m.heightMm);
-    $("mine").textContent = (line ? "你的线 " : "你的画 ") + measured + " cm";
-    $("theirs").hidden = $("align").hidden = !match;
-    if (match) $("theirs").textContent = a4 && line ? edge + " " + cm(match.geometry.widthMm) + " cm" :
-      "物件 " + match.sizeLabel;
-    $("photo-reference").hidden = !a4 && !item?.image_file;
-    $("a4-preview").toggleAttribute("hidden", !a4);
-    photo.hidden = a4 || !item?.image_file;
-    if (a4) $("paper-edge").setAttribute("d", !line ? "M10 10H307V220H10Z" :
-      edge === "短边" ? "M10 10V220" : "M10 10H307");
-    if (!photo.hidden) {
-      photo.alt = item.name + "参考图";
-      photo.src = item.image_file;
-    }
-  }
-  photo.addEventListener("error", () => { if (!photo.hidden) $("photo-reference").hidden = true; });
-
-  // Both marks share a local origin: first point of a line or centre of a shape.
-  function orient(d, m) {
-    const b = d.boundsPx, pts = d.strokes[0], line = m.shape === "line";
-    const origin = line ? pts[0] : m.centerPx ?? { x: b.x + b.width / 2, y: b.y + b.height / 2 };
-    const last = pts.at(-1);
-    const angle = line ? Math.atan2(last.y - origin.y, last.x - origin.x) : m.angleRad || 0;
-    const drawing = $("drawing");
-    art.replaceChildren(drawing);
-    drawing.setAttribute("transform", "rotate(" + (-angle * 180 / Math.PI) + ") " + translate(-origin.x, -origin.y));
-    const c = Math.cos(angle), s = Math.sin(angle);
-    let left = 0, right = 0, top = 0, bottom = 0;
-    for (const path of d.strokes) for (const p of path) {
-      const dx = p.x - origin.x, dy = p.y - origin.y;
-      const x = dx * c + dy * s, y = dy * c - dx * s;
-      left = Math.min(left, x); right = Math.max(right, x);
-      top = Math.min(top, y); bottom = Math.max(bottom, y);
-    }
-    if (line) {
-      const end = m.lengthMm * d.pxPerMm;
-      mark(art, "path", { d: "M0 -10V10 M" + end + " -10V10", stroke: "var(--ink)", "stroke-width": 2 });
-    }
-    return { left, right, top, bottom };
+  function selected() {
+    const mine = subject === 'assembly';
+    const item = model.target;
+    const m = model.measurements[subject];
+    return {
+      name: mine ? '我的拼搭' : item.name,
+      w: m.width, h: m.height, area: m.area,
+      shape: !mine && item.shape === 'circle' ? 'circle' : 'rectangle',
+      pieces: mine ? model.assembly : [item],
+      x: mine ? m.x : 0, y: mine ? m.y : 0,
+      basis: mine ? item.angle || 0 : 0, mine, z: 0
+    };
   }
 
-  function reference(g, unit, paperDepth) {
-    standard.replaceChildren();
-    if (!g) return;
-    const w = g.widthMm * unit, h = g.heightMm * unit;
-    if (g.shape === "line") {
-      if (paperDepth) mark(standard, "rect", { width: w, height: paperDepth, class: "sheet" });
-      mark(standard, "line", { x2: w });
-      let ticks = "M0 -13V13 M" + w + " -13V13";
-      if (g.minMm) ticks += " M" + g.minMm * unit + " -13V13";
-      const step = unit < 1 ? 50 : 10;
-      for (let n = step; n < g.widthMm; n += step) ticks += " M" + n * unit + " 0v" + (n % 50 ? 6 : 11);
-      mark(standard, "path", { d: ticks, "stroke-width": 1.5 });
-    } else if (g.shape === "rectangle") {
-      mark(standard, "rect", { x: -w / 2, y: -h / 2, width: w, height: h });
-    } else {
-      mark(standard, "circle", { r: w / 2 });
-      if (g.minMm) mark(standard, "circle", { r: g.minMm * unit / 2, fill: "none" });
+  // Put the complete subject into SVG defs once, preserving the same alpha
+  // padding, centre and rotation as its cutout on the game board.
+  function artwork(svg, unit, turn) {
+    const defs = element('defs', {}, svg);
+    const id = 'cmp-unit-' + (++serial);
+    const group = element('g', {id}, defs);
+    const canvas = turn
+      ? element('g', {transform: 'translate('+unit.h+' 0) rotate(90)'}, group)
+      : group;
+    const face = element('g', {transform:
+      'translate('+unit.w/2+' '+unit.h/2+') rotate('+(-unit.basis)+')'}, canvas);
+    for (const [index, p] of unit.pieces.entries()) {
+      const shape = element('g', {transform: 'translate('+((p.x || 0)-unit.x)+' '+((p.y || 0)-unit.y)+') rotate('+(p.angle || 0)+')'}, face);
+      const clipId = id+'-clip-'+index;
+      const clip = element('clipPath',{id:clipId},defs);
+      if (p.shape === 'circle') element('ellipse',{cx:0,cy:0,rx:p.w/2,ry:p.h/2},clip);
+      else element('rect',{x:-p.w/2,y:-p.h/2,width:p.w,height:p.h},clip);
+      const imageW = p.w*(p.artScaleX || 1), imageH = p.h*(p.artScaleY || 1);
+      element('image',{href:p.image,x:-imageW/2,y:-imageH/2,width:imageW,height:imageH,
+        preserveAspectRatio:'none','clip-path':'url(#'+clipId+')'},shape);
+    }
+    return {defs, href:'#'+id};
+  }
+
+  function thumbnail(unit) {
+    const preview = find('.cmp-preview');
+    preview.replaceChildren();
+    preview.setAttribute('viewBox','0 0 '+unit.w+' '+unit.h);
+    element('use',{href:artwork(preview,unit,false).href},preview);
+  }
+
+  function extents(svg, w, h, margin = .045) {
+    // Give elongated objects a visible margin on their shorter axis as well.
+    const pad = Math.min(w,h)*margin;
+    svg.setAttribute('viewBox',[-pad,-pad,w+2*pad,h+2*pad].join(' '));
+  }
+
+  function animate(steps, duration, apply, play) {
+    const start = performance.now();
+    let last = -1;
+    animator = (t) => {
+      const index = Math.min(steps, Math.max(1, Math.floor(t*steps)));
+      if (last === index) return;
+      last = index;
+      apply(index);
+    };
+    if (!play || reduced.matches || steps <= 1) return animator(1);
+    function step(now) {
+      const t = Math.min(1, (now-start)/duration);
+      animator(t);
+      if (t < 1) frame = requestAnimationFrame(step);
+    }
+    step(start);
+  }
+
+  function stopAnimation() {
+    cancelAnimationFrame(frame);
+    animator = null;
+  }
+
+  function stat(title, value, suffix, explanation) {
+    find('.cmp-stat-label').textContent = title;
+    count(value,suffix);
+    find('.cmp-explanation').textContent = explanation;
+  }
+
+  function count(value, suffix) {
+    find('.cmp-value').textContent = typeof value === 'number' ? number.format(value) : value;
+    find('.cmp-suffix').textContent = suffix;
+  }
+
+  function renderPaper(svg, unit, play) {
+    const grid = ExhibitPacking.grid(unit,paper.w,paper.h,rotated);
+    const art = artwork(svg,unit,rotated);
+    const fits = grid.count > 0;
+    const cols = fits ? 1 : Math.ceil(grid.w/paper.w - 1e-10);
+    const rows = fits ? 1 : Math.ceil(grid.h/paper.h - 1e-10);
+    const W = cols*paper.w, H = rows*paper.h;
+    extents(svg,W,H);
+    const paperGrid = element('pattern',{id:'cmp-pages',patternUnits:'userSpaceOnUse',width:paper.w,height:paper.h},art.defs);
+    element('rect',{width:paper.w,height:paper.h,fill:'#fff'},paperGrid);
+    element('path',{d:'M0,'+paper.h+'V0H'+paper.w,fill:'none',stroke:'#aaa393','stroke-width':Math.max(.9,W/620)},paperGrid);
+    const clip = element('clipPath',{id:'cmp-growing-pages'},art.defs);
+    const columns = element('rect',{width:0,height:H},clip);
+    const partial = element('rect',{width:paper.w,height:H},clip);
+    const sheets = element('g',{'clip-path':'url(#cmp-growing-pages)'},svg);
+    element('rect',{width:W,height:H,fill:'url(#cmp-pages)',class:'cmp-sheet-edge'},sheets);
+    const share = unit.area/(paper.w*paper.h);
+    const artW = grid.w, artH = grid.h;
+    const itemLabel = unit.mine ? '组' : '件';
+    const comparison = unit.mine ? '拼搭覆盖面积' : '物件图面面积';
+    const ratioText = '约为一张 A4 面积的 '+number.format(share)+' 倍。';
+    find('.cmp-caption').textContent = 'A4 纸面 · 210 × 297 mm';
+    find('[data-action="fill"]').hidden = !fits || filled || grid.count < 2;
+    if (!fits) {
+      stat('铺满外框需要',0,'张 A4',cols+' 列 × '+rows+' 行，'+comparison+ratioText);
+      element('use',{href:art.href,opacity:'.72'},svg);
+      // Draw the seams over the actual image, keeping every whole sheet visible.
+      const seam = element('pattern',{id:'cmp-seam',patternUnits:'userSpaceOnUse',width:paper.w,height:paper.h},art.defs);
+      element('path',{d:'M0,'+paper.h+'V0H'+paper.w,fill:'none',stroke:'#723624','stroke-width':Math.max(1,W/660)},seam);
+      element('rect',{width:W,height:H,fill:'url(#cmp-seam)','clip-path':'url(#cmp-growing-pages)'},svg);
+      const boundary = element('rect',{width:artW,height:artH,class:'cmp-bounds'},svg);
+      boundary.setAttribute('fill','none');
+      animate(cols*rows,680,(n)=>{
+        const full = Math.floor(n/rows), remaining = n%rows;
+        columns.setAttribute('width',full*paper.w);
+        partial.setAttribute('x',full*paper.w);
+        partial.setAttribute('height',remaining*paper.h);
+        count(n,'张 A4');
+      },play);
+      return;
+    }
+    columns.setAttribute('width',W);
+    const pct = number.format(100*share)+'%';
+    if (!filled) {
+      const x = (W-artW)/2, y = (H-artH)/2;
+      element('use',{href:art.href,transform:'translate('+x+' '+y+')'},svg);
+      if (unit.mine) element('rect',{x,y,width:artW,height:artH,class:'cmp-bounds'},svg);
+      stat('占一张 A4 纸的面积',number.format(100*share),'%',comparison+'约 '+number.format(unit.area/100)+' cm²。');
+      return;
+    }
+    stat('一张 A4 上排下',0,itemLabel,grid.cols+' 列 × '+grid.rows+' 行，每'+itemLabel+'约占纸面 '+pct+'。');
+    const tiles = element('pattern',{id:'cmp-tiles',patternUnits:'userSpaceOnUse',width:artW,height:artH},art.defs);
+    element('use',{href:art.href},tiles);
+    if (unit.mine) element('rect',{width:artW,height:artH,class:'cmp-bounds'},tiles);
+    const run = element('rect',{height:grid.rows*artH,fill:'url(#cmp-tiles)'},svg);
+    animate(grid.cols,620,(n)=>{
+      run.setAttribute('width',n*artW);
+      count(n*grid.rows,itemLabel);
+    },play);
+  }
+
+  function renderBox(svg, unit, play) {
+    const grid = ExhibitPacking.grid(unit,box.length,box.width,rotated);
+    const itemLabel = unit.mine ? '组' : '件';
+    const side = !unit.mine && model.target.id === 'container';
+    if (!grid.count) {
+      const exceedsWidth = grid.h > box.width;
+      const limit = exceedsWidth ? box.width : box.length;
+      const span = exceedsWidth ? grid.h : grid.w;
+      const direction = exceedsWidth ? '宽' : '长';
+      const label = side ? '侧面图形' : unit.mine ? '拼搭外框' : '这个图面';
+      stat(label+'比箱底'+direction,(span-limit)/10,'cm',
+        label+'沿箱'+direction+'方向占 '+number.format(span/10)+' cm，箱底净'+direction+' '+number.format(limit/10)+' cm。此朝向可排 0 '+itemLabel+'。');
+      find('.cmp-caption').textContent = (side ? '按侧面图形比 · ' : '')+'40 尺箱底 12.032 × 2.352 m · 斜线标出超出的图面';
+      const art = artwork(svg,unit,rotated);
+      const W = Math.max(grid.w,box.length), H = Math.max(grid.h,box.width);
+      extents(svg,W,H,.13);
+      element('rect',{width:box.length,height:box.width,fill:'#fffcf5'},svg);
+      element('use',{href:art.href,opacity:'.85'},svg);
+      const clip = element('clipPath',{id:'cmp-footprint'},art.defs);
+      if (unit.shape === 'circle') element('ellipse',{cx:grid.w/2,cy:grid.h/2,rx:grid.w/2,ry:grid.h/2},clip);
+      else element('rect',{width:grid.w,height:grid.h},clip);
+      const spacing = Math.max(W,H)/90;
+      const hatch = element('pattern',{id:'cmp-excess',width:spacing,height:spacing,patternUnits:'userSpaceOnUse'},art.defs);
+      element('rect',{width:spacing,height:spacing,fill:'#ec6843','fill-opacity':'.3'},hatch);
+      element('path',{d:'M0,'+spacing+'L'+spacing+',0',stroke:'#792815','stroke-width':spacing*.25},hatch);
+      const excess = element('g',{'clip-path':'url(#cmp-footprint)',fill:'url(#cmp-excess)'},svg);
+      if (grid.h > box.width) element('rect',{y:box.width,width:grid.w,height:grid.h-box.width},excess);
+      if (grid.w > box.length) element('rect',{x:box.length,width:grid.w-box.length,height:Math.min(grid.h,box.width)},excess);
+      element('rect',{width:box.length,height:box.width,class:'cmp-floor-edge'},svg);
+      element('rect',{width:grid.w,height:grid.h,class:'cmp-bounds'},svg);
+      return;
+    }
+    stat('箱底排一层',0,itemLabel,
+      grid.cols+' 列 × '+grid.rows+' 行，'+(unit.mine ? '每组以整个拼搭的外框占位。' : '每件以这个图面占位。'));
+    find('.cmp-caption').textContent = (side ? '用 20 尺箱的外部侧面排列。' : '')+'40 尺普通箱示例 · 平面排布，数量仅作尺度对照。';
+    animate(Math.max(1,grid.cols),850,n=>{
+      const progress = grid.cols ? (n+.000001)/grid.cols : 1;
+      ExhibitContainer.draw(svg,{unit,grid,box,layered:false,progress:Math.min(progress,1)});
+      count(grid.rows * (grid.cols ? n : 0),itemLabel);
+    },play);
+  }
+
+  function renderActual(unit) {
+    const measurement = ExhibitScale.read();
+    const port = find('.cmp-pan');
+    find('.cmp-calibrate').hidden = measurement.calibrated;
+    port.hidden = !measurement.calibrated;
+    if (!measurement.calibrated) {
+      stat('当前展屏','待校准','','先用实物直尺校准 10 cm，再回到这里看原大。');
+      find('.cmp-caption').textContent = '';
+      return;
+    }
+    const w = rotated ? unit.h : unit.w, h = rotated ? unit.w : unit.h;
+    const svg = find('.cmp-original');
+    svg.replaceChildren();
+    svg.setAttribute('viewBox','0 0 '+w+' '+h);
+    // CSS px come from the physical ruler on this screen, never from a fit ratio.
+    svg.style.width = (w*measurement.pxPerMm)+'px';
+    svg.style.height = (h*measurement.pxPerMm)+'px';
+    element('use',{href:artwork(svg,unit,rotated).href},svg);
+    stat('展屏上的真实尺度','1∶1','','图面尺寸 '+number.format(w/10)+' × '+number.format(h/10)+' cm。');
+    find('.cmp-caption').textContent = '已按本屏校准 · 拖动或滚动查看图面';
+  }
+
+  function render(play = false) {
+    if (!model) return;
+    stopAnimation();
+    const unit = selected();
+    const svg = find('.cmp-diagram');
+    const paperView = view === 'a4';
+    const actual = view === 'actual';
+    root.dataset.view = view;
+    svg.replaceChildren();
+    svg.hidden = actual;
+    svg.style.display = actual ? 'none' : '';
+    find('.cmp-calibrate').hidden = true;
+    find('.cmp-pan').hidden = true;
+    find('[data-action="fill"]').hidden = true;
+    find('[data-action="rotate"]').hidden = unit.shape !== 'rectangle';
+    find('[data-action="rotate"]').setAttribute('aria-pressed',String(rotated));
+    root.querySelectorAll('[data-subject]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.subject === subject)));
+    root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view === view)));
+    const heading = find('.cmp-title');
+    heading.textContent = unit.name;
+    find('.cmp-measure').textContent = (unit.mine ? '外接框 ' : model.target.id === 'container' ? '外部侧面 ' : '')+number.format(unit.w)+' × '+number.format(unit.h)+' mm';
+    thumbnail(unit);
+    if (actual) renderActual(unit);
+    else if (paperView) renderPaper(svg,unit,play);
+    else renderBox(svg,unit,play);
+    renderKey = statusKey();
+  }
+
+  function statusKey() {
+    const stage = find('.cmp-stage');
+    const calibration = view === 'actual' ? ExhibitScale.read() : null;
+    return [stage.clientWidth,stage.clientHeight,calibration?.calibrated,calibration?.pxPerMm].join('/');
+  }
+
+  function resize() {
+    if (model && statusKey() !== renderKey) render();
+  }
+
+  function exit() {
+    const callback = model?.onClose;
+    close();
+    if (callback) callback();
+  }
+
+  function keyboard(e) {
+    if (model && e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      exit();
     }
   }
 
-  function open(d) {
-    const match = window.ExhibitCatalog.match(d);
-    const m = match?.measurement ?? window.ExhibitCatalog.measure(d);
-    const g = match?.geometry, unit = d.pxPerMm, line = m.shape === "line";
-    heading(match, m);
-    const piece = window.ExhibitPacking.unit(match, m);
-    $("to-wall").hidden = !piece;
-    if (!piece) $("object-description").textContent = "起点和终点太近了。下一轮试试画长一点。";
-    const b = orient(d, m);
-    const w = g ? g.widthMm * unit : 0, h = g ? g.heightMm * unit : 0;
-    let split = null;
-    function layout(animate = false) {
-      const length = Math.max(b.right, w) - b.left;
-      const vertical = line && stage.clientHeight > stage.clientWidth && length + 4 > stage.clientWidth;
-      const W = vertical ? stage.clientHeight : stage.clientWidth;
-      const H = vertical ? stage.clientWidth : stage.clientHeight;
-      const pad = Math.max(17, d.strokeWidthPx), gap = Math.min(90, Math.max(40, H * .17));
-      const aw = b.right - b.left, ah = b.bottom - b.top;
-      const across = Math.max((aw + gap + w) / W, Math.max(ah, h) / H);
-      const down = Math.max((ah + gap + h) / H, Math.max(aw, w) / W);
-      if (split === null) split = !!g && (line || Math.min(across, down) < .95);
-      let dx = 0, dy = 0, depth = 0;
-      if (split) {
-        if (line) dy = b.bottom + gap;
-        else if (across <= down) dx = b.right + gap + w / 2;
-        else dy = b.bottom + gap + h / 2;
-      }
-      // On a smaller display compare just the A4 edge. Never shrink it to fit.
-      if (line && match?.item.model === "A4") {
-        const other = (g.widthMm === 297 ? 210 : 297) * unit;
-        if (dy + other - b.top + pad * 2 <= H) depth = other;
-      }
-      reference(g, unit, depth);
-      const left = Math.min(b.left, dx - (line ? 0 : w / 2));
-      const right = Math.max(b.right, dx + (line ? w : w / 2));
-      const top = Math.min(b.top, dy - h / 2), bottom = Math.max(b.bottom, dy + h / 2 + depth);
-      const sidePad = line && W - length >= Math.max(4, d.strokeWidthPx) ? 0 : pad;
-      const width = Math.max(W, Math.ceil(right - left + sidePad * 2));
-      const height = Math.max(H, Math.ceil(bottom - top + pad * 2));
-      svg.setAttribute("width", vertical ? height : width);
-      svg.setAttribute("height", vertical ? width : height);
-      $("samples").setAttribute("transform", vertical ? translate(height, 0) + " rotate(90)" : translate(0, 0));
-      const x = (width - right - left) / 2, y = (height - bottom - top) / 2;
-      art.setAttribute("transform", translate(x, y));
-      standard.setAttribute("transform", translate(x + dx, y + dy));
-      const pan = width > W || height > H;
-      stage.classList.toggle("pan", pan);
-      $("scale-info").textContent = pan ? "1∶1 局部 · 拖动查看" : "1∶1 原大";
-      $("align").textContent = split ? "叠起来" : "分开看";
-      standard.style.strokeWidth = split ? 2 : Math.max(4, d.strokeWidthPx + 2);
-      for (const node of [art, standard]) node.getAnimations().forEach(a => a.cancel());
-      if (animate && split && !pan && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        const pos = (u, v) => ({ transform: "translate(" + u + "px," + v + "px)" });
-        const start = pos(x + dx / 2, y + dy / 2);
-        const options = { delay: 500, duration: 620, easing: "cubic-bezier(.22,.75,.23,1)", fill: "backwards" };
-        art.animate([start, pos(x, y)], options);
-        standard.animate([start, pos(x + dx, y + dy)], options);
-      }
-    }
-    layout(true);
-    stage.scrollTo(0, 0);
-    return { match, piece, draft: d, layout, toggle() { split = !split; layout(); stage.scrollTo(0, 0); } };
+  function open(context) {
+    close();
+    root = document.getElementById('comparison');
+    model = context;
+    subject = 'target'; view = 'a4'; filled = false; rotated = false;
+    root.innerHTML = `
+      <div class="cmp-shell">
+        <header class="cmp-nav">
+          <button type="button" data-action="back"><span aria-hidden="true">←</span> 返回拼搭结果</button>
+          <nav aria-label="对照方式">
+            <button type="button" data-view="a4">和 A4 比</button><button type="button" data-view="box">40 尺箱</button><button type="button" data-view="actual">1∶1 原大</button>
+          </nav>
+        </header>
+        <div class="cmp-main">
+          <div class="cmp-aside">
+            <div class="cmp-switch" role="group" aria-label="选择图面"><button type="button" data-subject="target">关卡目标</button><button type="button" data-subject="assembly">我的拼搭</button></div>
+            <div class="cmp-identity"><svg class="cmp-preview" aria-hidden="true"></svg><div><h2 class="cmp-title" tabindex="-1"></h2><p class="cmp-measure"></p></div></div>
+            <div class="cmp-reading">
+              <p class="cmp-stat-label"></p><p class="cmp-count"><b class="cmp-value"></b><span class="cmp-suffix"></span></p>
+              <p class="cmp-explanation"></p>
+            </div>
+            <div class="cmp-actions">
+              <button type="button" data-action="fill">排满纸面 <span aria-hidden="true">→</span></button>
+              <button type="button" data-action="rotate">转 90°</button>
+            </div>
+          </div>
+          <figure class="cmp-stage">
+            <div class="cmp-visual">
+              <svg class="cmp-diagram" role="img" aria-label="按相同比例绘制的图面与尺度参照"></svg>
+              <div class="cmp-pan" tabindex="0" aria-label="原大图面，可滚动查看" hidden><div><svg class="cmp-original" role="img" aria-label="按校准尺寸显示的原大图面"></svg></div></div>
+              <div class="cmp-calibrate" hidden><a href="#calibrate" target="_blank" rel="noopener">打开现场校准 <span aria-hidden="true">↗</span></a></div>
+            </div><figcaption class="cmp-caption"></figcaption>
+          </figure>
+        </div>
+      </div>`;
+    root.hidden = false;
+    root.setAttribute('aria-label','尺寸对照');
+    root.onclick = e=>{
+      const button = e.target.closest('button');
+      if (!button) return;
+      if (button.dataset.action === 'back') return exit();
+      if (button.dataset.view) view = button.dataset.view;
+      else if (button.dataset.subject) { subject=button.dataset.subject; filled=false; rotated=false; }
+      else if (button.dataset.action === 'rotate') rotated = !rotated;
+      else if (button.dataset.action === 'fill') filled = true;
+      render(true);
+      if (button.hidden) find('[data-view="'+view+'"]').focus({preventScroll:true});
+    };
+    const port = find('.cmp-pan');
+    let drag;
+    port.onpointerdown = e=>{
+      if (e.pointerType !== 'mouse' || e.button || !e.isPrimary) return;
+      drag = {x:e.clientX,y:e.clientY,left:port.scrollLeft,top:port.scrollTop};
+      port.setPointerCapture(e.pointerId);
+    };
+    port.onpointermove = e=>{
+      if (drag) port.scrollTo(drag.left+drag.x-e.clientX,drag.top+drag.y-e.clientY);
+    };
+    port.onlostpointercapture = ()=>{drag=null;};
+    window.addEventListener('keydown',keyboard,true);
+    ['focus','storage','resize','pageshow'].forEach(type=>window.addEventListener(type,resize));
+    render(true);
+    find('.cmp-title').focus({preventScroll:true});
   }
 
-  stage.addEventListener("pointerdown", e => {
-    if (e.pointerType === "mouse" && e.button === 0 && stage.classList.contains("pan")) stage.setPointerCapture(e.pointerId);
-  });
-  stage.addEventListener("pointermove", e => {
-    if (stage.hasPointerCapture(e.pointerId) && e.pointerType === "mouse") stage.scrollBy(-e.movementX, -e.movementY);
-  });
-  window.ExhibitComparison = { open };
+  function close() {
+    stopAnimation();
+    window.removeEventListener('keydown',keyboard,true);
+    ['focus','storage','resize','pageshow'].forEach(type=>window.removeEventListener(type,resize));
+    if (root) { root.hidden=true; root.onclick=null; root.replaceChildren(); }
+    model = null;
+  }
+  window.ExhibitComparison = {open,close,resize};
 })();
