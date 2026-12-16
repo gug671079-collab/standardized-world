@@ -156,23 +156,20 @@
 
   const items = Object.fromEntries(records.map(item => [item.id, item]));
 
-  // Keep the original first tray. Each subsequent tray includes the previous
-
-  // target and uses 0.5–2 times its face area. Each option belongs to one tray.
-
+  // Reuse smaller objects in the sign and table so the required item still leaves a playable gap.
   const stages = [
 
     ['a4', ['card', 'a5', 'phone', 'coin', 'photo', 'ace', 'can', 'a6', 'env']],
 
     ['a3', ['a4', 'pizza', 'airm3', 'keyg915', 'curling', 'campuspad', 'recordlp']],
 
-    ['sign', ['a3', 'dartboard', 'smallcrate', 'wafer300', 'drumskin', 'crate', 'a2']],
+    ['sign', ['a3', 'a5', 'a6', 'can', 'dartboard', 'smallcrate', 'wafer300', 'drumskin', 'crate', 'a2']],
 
     ['pallet', ['sign', 'half', 'dgtchess', 'casecabin', 'induction', 'a1', 'studplate']],
 
     ['backboard', ['pallet', 'washer', 'a0', 'television', 'cubeshelf', 'desktop120', 'door']],
 
-    ['table', ['backboard', 'solarpv', 'mat', 'fridge', 'classboard', 'singlebed', 'tractorwheel']],
+    ['table', ['backboard', 'half', 'sign', 'solarpv', 'mat', 'fridge', 'classboard', 'singlebed', 'tractorwheel']],
 
     ['container', ['table', 'poolnine', 'ply', 'flagone', 'discusring', 'juterug', 'cinemascreen']],
 

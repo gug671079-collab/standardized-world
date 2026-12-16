@@ -1,3 +1,70 @@
+/* The edge of this box is the playable boundary. Its rim adds no internal padding. */
+#board {
+  background-image:radial-gradient(circle, rgb(182 173 158 / var(--grid-opacity)) calc(var(--grid-dot) * .8), transparent var(--grid-dot));
+}
+#targetFrame {
+  position:absolute; transform:translate(-50%, -50%);
+  pointer-events:none;
+  background:rgb(255 255 250 / 40%);
+  box-shadow:
+    inset 0 3px 8px rgb(45 38 23 / 9%),
+    0 0 0 1.5px var(--ink), 0 0 0 4px #e1dccf, 0 0 0 5px #7f7668,
+    0 3px 0 5px #a19684, 0 7px 12px 3px rgb(67 50 23 / 12%);
+}
+#targetFrame.round { border-radius:50%; }
+#targetFrame span {
+  position:absolute; display:flex; align-items:center; gap:.6em; justify-content:center;
+  height:.65em; white-space:nowrap;
+  border-inline:1px solid var(--muted);
+  font:400 clamp(12px, min(1.15vw, 2vh), 23px)/1 var(--numeral);
+  font-variant-numeric:tabular-nums; color:#514a3f; text-shadow:0 0 3px var(--tabletop);
+}
+#targetFrame span::before, #targetFrame span::after {
+  content:""; flex:1; height:1px; background:#968c7b;
+}
+#targetFrame .measure-wide {
+  width:100%; left:0; top:calc(-1 * var(--offset)); transform:translateY(-50%);
+}
+#targetFrame .measure-tall {
+  left:min(-24px, calc(-1 * var(--offset))); top:50%; transform:translate(-50%, -50%) rotate(-90deg);
+}
+.wall-impact {
+  position:absolute; width:5px; height:clamp(18px, 2.4vmin, 42px);
+  background:var(--vermilion); animation:wall-hit .32s ease-out forwards;
+}
+@keyframes wall-hit { 0%, 20% {opacity:1} 100% {opacity:0} }
+#board #emptyHint {
+  width:var(--hint-width); text-align:center; white-space:normal; text-wrap:balance;
+  font-size:var(--hint-font); letter-spacing:.03em;
+}
+#board #emptyHint::before {
+  content:"↓"; display:block; margin-bottom:.35em; color:var(--vermilion);
+  font:400 1.65em/1 var(--numeral);
+}
+#board.small-frame #emptyHint { font-size:11px; letter-spacing:-.05em; }
+#board.small-frame #emptyHint::before { margin-bottom:.15em; font-size:1.3em; }
+#board .scale { white-space:nowrap; background:var(--tabletop); }
+#board .scale.inline {
+  left:50%; bottom:5px; transform:translateX(-50%);
+  display:flex; align-items:center; gap:.7em; font-size:clamp(11px, .95vw, 19px); line-height:1.2;
+}
+#board .scale.inline i { height:6px; }
+#board:has(#boardNotice:not([hidden])) .scale.inline { visibility:hidden; }
+
+/* Two stacked header rows would consume the playfield on short phones. */
+@media (orientation:landscape) and (max-height:500px) and (max-width:650px), (max-height:350px) {
+  #game { min-height:320px; padding-block-end:4px; }
+  #game .mast { display:flex; padding:2px 0 4px; }
+  #game .target-icon, #game .eyebrow, #targetView, #game .inventory-hint { display:none; }
+  #targetName { font-size:18px; }
+  #targetDim { font-size:13px; }
+  #game .shelf, #game .shelf-head { padding-block:0; }
+  #game #palette { padding-bottom:0; }
+  #game .card-art { height:29px; margin-bottom:1px; }
+  #game .card-name { font-size:13px; }
+  #game .card-size { font-size:12px; margin-top:0; }
+}
+
 #comparison {
   --sheet: #f7f5ee;
   --red: var(--accent, #ad3c24);

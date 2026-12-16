@@ -5,20 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f5ee">
 <title>标准化的世界 · 尺寸拼搭</title>
-<link rel="stylesheet" href="exhibit.css?v=assembly-20261211">
-<link rel="stylesheet" href="poster.css?v=assembly-20261211">
-<link rel="stylesheet" href="wall.css?v=assembly-20261211">
-<link rel="stylesheet" href="setup.css?v=assembly-20261211">
-<script defer src="data.js?v=assembly-20261211"></script>
-<script defer src="scoring.js?v=assembly-20261211"></script>
-<script defer src="collision.js?v=assembly-20261211"></script>
-<script defer src="placement.js?v=assembly-20261211"></script>
-<script defer src="scale.js?v=assembly-20261211"></script>
-<script defer src="setup.js?v=assembly-20261211"></script>
-<script defer src="packing.js?v=assembly-20261211"></script>
-<script defer src="container.js?v=assembly-20261211"></script>
-<script defer src="comparison.js?v=assembly-20261211"></script>
-<script defer src="exhibit.js?v=assembly-20261211"></script>
+<link rel="stylesheet" href="exhibit.css?v=gravity-20261216">
+<link rel="stylesheet" href="poster.css?v=gravity-20261216">
+<link rel="stylesheet" href="wall.css?v=gravity-20261216">
+<link rel="stylesheet" href="setup.css?v=gravity-20261216">
+<script defer src="data.js?v=gravity-20261216"></script>
+<script defer src="scoring.js?v=gravity-20261216"></script>
+<script defer src="collision.js?v=gravity-20261216"></script>
+<script defer src="placement.js?v=gravity-20261216"></script>
+<script defer src="scale.js?v=gravity-20261216"></script>
+<script defer src="setup.js?v=gravity-20261216"></script>
+<script defer src="packing.js?v=gravity-20261216"></script>
+<script defer src="container.js?v=gravity-20261216"></script>
+<script defer src="comparison.js?v=gravity-20261216"></script>
+<script defer src="vendor/planck.min.js?v=1.4.2"></script>
+<script defer src="frame.js?v=gravity-20261216"></script>
+<script defer src="fit.js?v=gravity-20261216"></script>
+<script defer src="physics.js?v=gravity-20261216"></script>
+<script defer src="exhibit.js?v=gravity-20261216"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -59,7 +63,7 @@
 <section aria-label="拼搭工作区" class="studio">
 <div aria-label="拼搭区" id="board" role="group">
 <div aria-label="当前比例尺" class="scale"><span id="scaleLabel"></span><i id="scaleLine"></i></div>
-<div id="pieces"></div><span id="emptyHint">用下方物件，拼得和一张 A4 一样大。</span>
+<div id="pieces"></div><span id="emptyHint">拖入物件，松手让它落下</span>
 <div aria-label="选中物件" class="sel-tools" hidden="" id="selectionTools" role="group">
 <button aria-label="删除选中物件" id="remove" title="删除" type="button"><svg aria-hidden="true" class="remove-icon"><use href="#i-close"></use></svg><svg aria-hidden="true" class="lock-icon"><use href="#i-lock"></use></svg></button>
 <button aria-label="复制选中物件" id="duplicate" title="复制一件" type="button"><span aria-hidden="true">+1</span></button>

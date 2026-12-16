@@ -201,9 +201,16 @@ button { font: inherit; color: inherit; }
 }
 .shelf.scrolling, .shelf.scrolling #palette, .shelf.scrolling #palette .card, #palette .card:active { cursor: grabbing; }
 .drag-preview {
-  position: fixed; z-index: 12; pointer-events: none; transform: translate(-50%, -50%) scale(var(--art-x, 1.0625), var(--art-y,1.0625));
+  position: fixed; z-index: 12; pointer-events: none; transform: translate(-50%, -50%) rotate(var(--pose, 0deg)) scale(var(--art-x, 1.0625), var(--art-y,1.0625));
   transform-origin: center; opacity: .85; object-fit: fill;
 }
+.drag-preview.round { border-radius: 50%; }
+.drag-preview.invalid, .piece.invalid {
+  outline: 2px solid var(--vermilion);
+  opacity: .62; background: #b1362020;
+}
+.card.oversize .card-art { opacity: .47; }
+.card.oversize .card-size { color: var(--vermilion); }
 
 #panel {
   border: 1px solid var(--rule); padding: 0; width: min(560px, calc(100% - 32px)); max-width: none;

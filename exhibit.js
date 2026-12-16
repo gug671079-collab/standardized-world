@@ -12,7 +12,50 @@
 
   const board = $('board'), layer = $('pieces'), palette = $('palette'), panel = $('panel');
 
-  const gridSpacingMm = 50;
+  const {BoxFit, GravityBox, TargetFrame} = window;
+  let physics = null, tick = 0, lastFrame = 0, elapsed = 0;
+
+  function updateFinish() {
+    $('finish').disabled = !pieces.length || !!physics || !!gesture;
+    $('finish').firstChild.nodeValue = physics ? '等待停稳' : '完成拼搭';
+  }
+
+  // Only step while the work area is visible. Grip/rotation previews are
+  // reversible, so they leave the entire previous physics state untouched.
+  function animate(now) {
+    tick = 0;
+    if (!physics) return;
+    if (gesture || panel.open || gameRoot.hidden || exhibit.hidden || document.hidden) {
+      lastFrame = 0;
+      return;
+    }
+    elapsed += lastFrame ? Math.min((now - lastFrame)/1000, .065) : GravityBox.dt;
+    lastFrame = now;
+    while (elapsed >= GravityBox.dt) {
+      elapsed -= GravityBox.dt;
+      if (!physics.step()) {
+        physics = null;
+        updateFinish();
+        break;
+      }
+    }
+    positionPieces();
+    if (physics) tick = requestAnimationFrame(animate);
+  }
+
+  function resume() {
+    if (physics && !tick) tick = requestAnimationFrame(animate);
+  }
+
+  function simulate() {
+    physics = pieces.length ? GravityBox.create(target(), pieces, TargetFrame.impact) : null;
+    lastFrame = elapsed = 0;
+    updateFinish();
+    resume();
+  }
+
+  panel.addEventListener('close',resume);
+  document.addEventListener('visibilitychange',()=>{lastFrame=0;resume();});
 
   let stage = 0, pieces = [], serial = 0, selected = null, results = [];
 
@@ -37,7 +80,7 @@
     gameRoot.hidden = false;
     exhibit.dataset.scene = 'game';
     if (!gameStarted) { gameStarted = true; restartGame(); }
-    else { layout(); shelfState(); }
+    else { layout(); shelfState(); resume(); }
   }
 
   function compare(snapshot, origin) {
@@ -119,13 +162,17 @@
 
   function beginStage(n) {
 
-    stage=n; pieces=[]; history=[]; selected=null;notice('');
+    stage=n; pieces=[]; history=[]; selected=null;physics=null;notice('');
 
     if(level().required) {
 
       const obj=items[level().required], t=target();
 
-      pieces.push(makePiece(obj.id,(obj.w-t.w)/2,(obj.h-t.h)/2,true));
+      // Rest the carried item on the left, leaving the drop zone clear.
+      const y = t.shape==='circle'
+        ? Math.sqrt((t.w/2)**2-(obj.w/2)**2)-obj.h/2-.05
+        : (t.h-obj.h)/2;
+      pieces.push(makePiece(obj.id,t.shape==='circle'?0:(obj.w-t.w)/2,y,true));
 
     }
 
@@ -143,7 +190,9 @@
 
   function remember(before=pieces) {
 
-    history.push(copy(before)); if(history.length>60) history.shift(); $('undo').disabled=false;
+    history.push({pieces:copy(before), moving:!!physics});
+    if(history.length>60) history.shift();
+    $('undo').disabled=false;
 
   }
 
@@ -151,19 +200,10 @@
 
     if(!history.length || gesture) return;
 
-    pieces=history.pop();selected=null;drawPieces();announce('已撤销');
-
-  }
-
-  function bounds(p) {
-
-    const a=p.angle*Math.PI/180, c=Math.cos(a), s=Math.sin(a), {w,h,shape}=itemOf(p);
-
-    if(shape==='circle') return {w,h};
-
-    if(shape==='ellipse') return {w:Math.hypot(w*c,h*s),h:Math.hypot(w*s,h*c)};
-
-    return {w:Math.abs(w*c)+Math.abs(h*s),h:Math.abs(w*s)+Math.abs(h*c)};
+    const snapshot=history.pop();
+    pieces=snapshot.pieces;selected=null;physics=null;notice('');drawPieces();
+    if(snapshot.moving)simulate();
+    announce('已撤销');
 
   }
 
@@ -172,77 +212,12 @@
   function clip(v,a,b){return b>=a?Math.max(a,Math.min(b,v)):0;}
 
   function layout() {
-
     const {w,h}=boardSize(), hit=selectionHitSize();
-
-    if(w<1||h<1 || (view.w===w && view.h===h && view.hit===hit && view.stage===stage))return;
-
-    if(gesture)endGesture({pointerId:gesture.pid},true);
-
+    if(w<1 || h<1)return;
+    if(gesture && (view.w!==w || view.h!==h))endGesture({pointerId:gesture.pid},true);
     view={w,h,hit,stage};
-
-    const t=target();
-
-    const preferred=Math.min((w-Math.max(hit+4,Math.min(66,w*.17)))/t.w,(h-hit-6)/t.h);
-
-    const options=level().options.map(id=>({id}));
-
-    const saved=history.flat().concat(pieces);
-
-    // Choose the scale only on entering a level or resizing the viewport.
-
-    // Leave room for every option to turn, and keep saved layouts together.
-
-    function fits(scale) {
-
-      for(const p of options){
-
-        const frame=selectionFrameSize(p,scale,hit);
-
-        if(Math.hypot(frame.w,frame.h)+hit>Math.min(w,h))return false;
-
-      }
-
-      for(const p of saved){
-
-        const box=bounds(p);
-
-        if((Math.abs(p.x)+box.w/2)*scale>w/2 || (Math.abs(p.y)+box.h/2)*scale>h/2)return false;
-
-      }
-
-      return true;
-
-    }
-
-    pixels=Math.max(.0001,preferred);
-
-    if(!fits(pixels)){
-
-      let low=0,high=pixels;
-
-      for(let i=0;i<24;i++){
-
-        const mid=(low+high)/2;
-
-        if(fits(mid))low=mid;else high=mid;
-
-      }
-
-      pixels=Math.max(.0001,low);
-
-    }
-
-    const gridStep=gridSpacingMm*pixels;
-
-    board.style.setProperty('--grid-spacing',gridStep+'px');
-
-    $('scaleLabel').textContent='点距 '+fmt(gridSpacingMm/10)+' cm';
-
-    $('scaleLine').style.width=gridStep+'px';
-
+    pixels=TargetFrame.layout(target(),w,h,hit);
     positionPieces();
-
   }
 
   function screenPosition(p) {
@@ -263,15 +238,12 @@
 
   function positionPieces() {
 
-    for(const p of pieces) {
-
-      const el=layer.querySelector('[data-uid="'+p.uid+'"]'); if(!el)continue;
-
-      placeElement(el,p);
-
+    for(let i=0;i<pieces.length;i++) {
+      const el=layer.children[i];
+      if(el && Number(el.dataset.uid)===pieces[i].uid)placeElement(el,pieces[i]);
     }
 
-    updateSelection();
+    if(!physics || gesture || !$('selectionTools').hidden)updateSelection();
 
   }
 
@@ -399,7 +371,7 @@
 
     }
 
-    tools.hidden=!p || !!(gesture && !gesture.p);
+    tools.hidden=!p || !!(gesture && !gesture.p) || !!(physics && !gesture);
 
     if(tools.hidden)return;
 
@@ -463,7 +435,7 @@
 
     layer.replaceChildren(fragment);
 
-    $('finish').disabled=pieces.length===0;$('undo').disabled=!history.length;
+    updateFinish();$('undo').disabled=!history.length;
 
     $('emptyHint').hidden=pieces.length>0;updateSelection();
 
@@ -472,7 +444,7 @@
   function redrawStage() {
 
     const t=target();
-    $('emptyHint').textContent='用下方物件，拼得和'+t.name+'一样大。';
+    $('emptyHint').textContent='拖入物件，松手让它落下';
     $('targetName').textContent=t.name;$('targetDim').textContent=dimensions(t);
 
     $('targetView').textContent=t.view.split('·').pop().trim();$('targetImage').src=t.image;
@@ -499,6 +471,11 @@
 
       const dims=document.createElement('span');dims.className='card-size';dims.textContent=dimensions(obj);
 
+      if (!BoxFit.find(t,{id,x:0,y:0,angle:0},[])) {
+        card.classList.add('oversize');
+        card.title+=' · 超出本关尺寸';
+        card.setAttribute('aria-label',card.getAttribute('aria-label')+'，超出本关尺寸');
+      }
       card.append(art,name,dims);
 
       if(id===level().required){const carry=document.createElement('span');carry.className='carry';carry.textContent='上一关';card.append(carry);}
@@ -523,136 +500,44 @@
 
   function inBoard(x,y){const r=board.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;}
 
-  function positionLimits(p) {
+  const normalizedAngle = a => ((a%360)+360)%360;
 
-    const box=bounds(p);
-
-    return {x:Math.max(0,(view.w/pixels-box.w)/2),y:Math.max(0,(view.h/pixels-box.h)/2)};
-
+  function failDrop(id) {
+    const large = palette.querySelector('[data-id="'+id+'"]')?.classList.contains('oversize');
+    notice(large ? items[id].name+'超出目标尺寸，换一件试试' : '这里放不下，试试挪开其他物件');
   }
 
-  function constrain(p) {
-
-    const limits=positionLimits(p);
-
-    p.x=clip(p.x,-limits.x,limits.x);p.y=clip(p.y,-limits.y,limits.y);
-
+  function put(p,pose,velocity) {
+    Object.assign(p,pose,{vx:0,vy:0,spin:0},velocity);
   }
 
-  function moveTo(p,destination) {
-
-    const beforeX=p.x,beforeY=p.y;
-
-    p.x=destination.x;p.y=destination.y;constrain(p);
-
-    return p.x!==beforeX || p.y!==beforeY;
-
-  }
-
-  function hasStraightEdges(p) {
-
-    return itemOf(p).shape==='rect' && Math.abs(p.angle/90-Math.round(p.angle/90))<1e-8;
-
-  }
-
-  function snap(p,previous) {
-
-    if(!hasStraightEdges(p))return;
-
-    const b=bounds(p);
-
-    const limit=Math.min(6/pixels,Math.min(b.w,b.h)*.1);
-
-    const refs=pieces.filter(q=>q.uid!==p.uid && hasStraightEdges(q)).map(q=>({...q,...bounds(q)}));
-
-    for(const [axis,size] of [['x','w'],['y','h']]) {
-
-      let best=limit,shift=0;
-
-      for(const ref of refs) {
-
-        const orth=axis==='x'?'y':'x', other=size==='w'?'h':'w';
-
-        if(Math.abs(ref[orth]-p[orth])>(ref[other]+b[other])/2+limit)continue;
-
-        const pairs=[[0,0],[-1,-1],[-1,1],[1,-1],[1,1]];
-
-        for(const [s1,s2] of pairs) {
-
-          // Aligned ends and centres only help when the perpendicular edges meet.
-
-          if(s1===s2 && Math.abs(Math.abs(ref[orth]-p[orth])-(ref[other]+b[other])/2)>limit)continue;
-
-          const d=ref[axis]+s1*ref[size]/2-(p[axis]+s2*b[size]/2);
-
-          if(previous && d!==0 && d*(p[axis]-previous[axis])<=0)continue;
-
-          if(Math.abs(d)<best){best=Math.abs(d);shift=d;}
-
-        }
-
-      }
-
-      p[axis]+=shift;
-
-    }
-
-    constrain(p);
-
-  }
-
-  function dropPosition(id,pos){
-
-    const p={id,x:pos.x,y:pos.y,angle:0};constrain(p);
-
-    snap(p);return p;
-
-  }
-
-  function insertPiece(p) {
-
-    remember();pieces.push(p);selected=p.uid;notice('');drawPieces();
-
-    layer.querySelector('[data-uid="'+p.uid+'"]').focus({preventScroll:true});
-
-  }
-
-  function addPiece(id,pos) {
-
+  function addPiece(id,pose,velocity) {
     const p=makePiece(id);
-
-    const position=pos?dropPosition(id,pos):PuzzlePlacement.findFree(p,pieces,positionLimits(p))||p;
-
-    Object.assign(p,position);insertPiece(p);announce('已添加'+items[id].name);
-
+    if(pose===undefined)pose=BoxFit.find(target(),p,pieces);
+    if(!pose){failDrop(id);updateSelection();return;}
+    remember();put(p,pose,velocity);pieces.push(p);selected=p.uid;notice('');
+    simulate();drawPieces();announce('已添加'+items[id].name);
+    layer.querySelector('[data-uid="'+p.uid+'"]').focus({preventScroll:true});
   }
 
   function duplicateSelected() {
-
-    const original=selectedPiece();if(!original||gesture)return;
-
-    const p=makePiece(original.id,original.x,original.y);
-
-    p.angle=original.angle;
-
-    const position=PuzzlePlacement.findFree(p,pieces,positionLimits(p))||p;
-
-    Object.assign(p,position);insertPiece(p);
-
-    announce('已复制'+itemOf(p).name);
-
+    const p=selectedPiece();if(!p||gesture)return;
+    addPiece(p.id,BoxFit.find(target(),{...p,uid:null},pieces));
   }
 
-  const normalizedAngle = a => ((a%360)+360)%360;
+  function moveTo(p,destination) {
+    const pose=BoxFit.find(target(),{...p,...destination},pieces,'drag');
+    if(!pose)return false;
+    put(p,pose);
+    return true;
+  }
 
   function turnBy(p,delta) {
-
-    if(Math.abs(delta)<1e-9)return false;
-
-    p.angle=normalizedAngle(p.angle+delta);constrain(p);
-
+    const angle=normalizedAngle(p.angle+delta);
+    const pose=BoxFit.find(target(),{...p,angle},pieces,'turn');
+    if(!pose)return false;
+    put(p,pose);
     return true;
-
   }
 
   function startRotation(e) {
@@ -715,9 +600,7 @@
 
     const delta=normalizedAngle((heading-g.heading)*180/Math.PI+180)-180;
 
-    g.heading=heading;
-
-    turnBy(g.p,delta);
+    if(turnBy(g.p,delta))g.heading=heading;
 
     positionPieces();
 
@@ -727,7 +610,7 @@
 
     const tapped=g.mode==='turnPending';
 
-    if(tapped)turnBy(g.p,90);
+    if(tapped && !turnBy(g.p,90))notice('空间不足，无法旋转');
 
     const delta=Math.abs(normalizedAngle(g.p.angle-g.startAngle+180)-180);
 
@@ -739,7 +622,7 @@
 
   function showRotation(p) {
 
-    positionPieces();
+    simulate();positionPieces();
 
     announce('旋转至'+Number(p.angle.toFixed(1))+'度');
 
@@ -753,7 +636,7 @@
 
     gesture={pid:e.pointerId,startX:e.clientX,startY:e.clientY,id,p,before:p?copy(pieces):null,
 
-      lastX:e.clientX,lastY:e.clientY,startScroll:palette.scrollLeft,
+      lastX:e.clientX,lastY:e.clientY,lastTime:e.timeStamp,startScroll:palette.scrollLeft,
 
       mode:'pending',preview:null,capture};
 
@@ -829,52 +712,42 @@
 
       shelf.classList.add('scrolling');palette.scrollLeft=g.startScroll-across;
 
-    }else if(g.mode==='move'){
-
-      const dx=(e.clientX-g.lastX)/pixels,dy=(e.clientY-g.lastY)/pixels;
-
-      // Discard travel past the board edge so reversing the pointer moves immediately.
-
-      g.lastX=e.clientX;g.lastY=e.clientY;
-
-      if(dx===0 && dy===0)return;
-
-      const previous={x:g.p.x,y:g.p.y};
-
-      if(moveTo(g.p,{x:g.p.x+dx,y:g.p.y+dy})){
-
-        g.previousPosition=previous;positionPieces();
-
-      }else g.previousPosition=null;
-
-    }else if(g.mode==='place'){
-
+    }else if(g.mode==='move'||g.mode==='place'){
       shelf.classList.remove('scrolling');
-
-      if(!g.preview){
-
-        g.preview=physicalImage(items[g.id]);g.preview.className='drag-preview';g.preview.hidden=true;
-
-        Object.assign(g.preview.style,{width:items[g.id].w*pixels+'px',height:items[g.id].h*pixels+'px'});
-
-        document.body.append(g.preview);
-
+      const x=e.clientX,y=e.clientY;
+      const dx=(x-g.lastX)/pixels,dy=(y-g.lastY)/pixels;
+      const ms=Math.max(8,e.timeStamp-g.lastTime);
+      if(dx || dy) {
+        // Limit release speed to 1.6 box heights per second on all displays.
+        const k=Math.min(360/ms,1.6*target().h/Math.hypot(dx,dy));
+        g.velocity={vx:dx*k,vy:dy*k};g.lastTime=e.timeStamp;
       }
-
-      let x=e.clientX,y=e.clientY;
-
-      if(inBoard(x,y)){
-
-        const pose=dropPosition(g.id,world(x,y));
-
-        const pos=screenPosition(pose),rect=board.getBoundingClientRect();x=rect.left+pos.cx;y=rect.top+pos.cy;
-
+      g.lastX=x;g.lastY=y;
+      if(g.p) {
+        const start=g.before.find(q=>q.uid===g.p.uid);
+        const desired={x:start.x+across/pixels,y:start.y-rise/pixels};
+        g.valid=moveTo(g.p,desired);
+        g.capture.classList.toggle('invalid',!g.valid);
+        positionPieces();
+      }else{
+        if(!g.preview){
+          g.preview=physicalImage(items[g.id]);g.preview.className='drag-preview';
+          g.preview.classList.toggle('round',items[g.id].shape==='circle');
+          Object.assign(g.preview.style,{width:items[g.id].w*pixels+'px',height:items[g.id].h*pixels+'px'});
+          document.body.append(g.preview);
+          $('emptyHint').hidden=true;
+        }
+        const pt=world(x,y);
+        g.pose=inBoard(x,y)?BoxFit.find(target(),{id:g.id,...pt,angle:0},pieces,'drag'):null;
+        const rect=board.getBoundingClientRect(),pose=g.pose||pt;
+        g.preview.classList.toggle('invalid',!g.pose);
+        g.preview.style.setProperty('--pose',(pose.angle||0)+'deg');
+        Object.assign(g.preview.style,{
+          left:(rect.left+rect.width/2+pose.x*pixels)+'px',
+          top:(rect.top+rect.height/2+pose.y*pixels)+'px'
+        });
       }
-
-      notice('');g.preview.style.left=x+'px';g.preview.style.top=y+'px';g.preview.hidden=false;
-
     }
-
   }
 
   function endGesture(e,cancel=false) {
@@ -886,19 +759,19 @@
     if(g.mode==='turnPending'||g.mode==='turn'||g.mode==='cornerAction')suppressHandleClick=true;
 
     gesture=null;g.preview?.remove();shelf.classList.remove('scrolling');notice('');
+    g.capture.classList.remove('invalid');
+    $('emptyHint').hidden=pieces.length>0;
+    updateFinish();resume();
 
     if(g.capture.hasPointerCapture(g.pid))g.capture.releasePointerCapture(g.pid);
 
-    if(cancel){
-
-      if(g.mode==='turn'){g.p.angle=g.startAngle;g.p.x=g.originX;g.p.y=g.originY;positionPieces();}
-
-      else if(g.mode==='move'){pieces=g.before;drawPieces();}
-
-      else updateSelection();
-
+    if(cancel || (g.mode==='move' && !g.valid)){
+      if(g.mode==='turn'||g.mode==='move'){
+        Object.assign(g.p,{vx:0,vy:0,spin:0},g.before.find(q=>q.uid===g.p.uid));
+        positionPieces();
+        if(!cancel)failDrop(g.id);
+      }else updateSelection();
       return;
-
     }
 
     if(g.mode==='turnPending'||g.mode==='turn'){endRotation(g);return;}
@@ -911,30 +784,16 @@
 
     }
 
+    const velocity=e.timeStamp-g.lastTime<75?g.velocity:null;
     if(g.p){
-
       if(g.mode==='move'){
-
-        if(g.previousPosition){
-
-          const aligned={...g.p};snap(aligned,g.previousPosition);moveTo(g.p,aligned);
-
-        }
-
-        const start=g.before.find(q=>q.uid===g.p.uid);
-
-        if(g.p.x!==start.x || g.p.y!==start.y)remember(g.before);
-
+        remember(g.before);
+        put(g.p,{},velocity);simulate();
       }
-
       selected=g.p.uid;positionPieces();
-
     }else if(g.id && (g.mode==='pending' || g.mode==='place' && inBoard(e.clientX,e.clientY))){
-
-      addPiece(g.id,g.mode==='place'?world(e.clientX,e.clientY):undefined);
-
+      addPiece(g.id,g.mode==='place'?g.pose:undefined,velocity);
     }else updateSelection();
-
   }
 
   function rotate(angle) {
@@ -943,11 +802,11 @@
 
     const before=copy(pieces);
 
-    if(turnBy(p,angle)){remember(before);showRotation(p);}
+    if(turnBy(p,angle)){remember(before);showRotation(p);}else notice('空间不足，无法旋转');
 
   }
 
-  function removeSelected(){const p=selectedPiece();if(!p||p.required||gesture)return;remember();pieces=pieces.filter(q=>q.uid!==p.uid);selected=null;drawPieces();}
+  function removeSelected(){const p=selectedPiece();if(!p||p.required||gesture)return;remember();pieces=pieces.filter(q=>q.uid!==p.uid);selected=null;simulate();drawPieces();}
 
   function clearSelection() {
 
@@ -1069,7 +928,7 @@
 
       e.preventDefault();const before=copy(pieces),step=e.shiftKey?10:1;
 
-      if(moveTo(p,{x:p.x+step*v[0],y:p.y+step*v[1]})){if(!e.repeat)remember(before);positionPieces();}
+      if(moveTo(p,{x:p.x+step*v[0],y:p.y+step*v[1]})){if(!e.repeat)remember(before);simulate();positionPieces();}
 
     }
 
@@ -1203,7 +1062,7 @@
 
   $('help').onclick=()=>{
 
-    show('<h2 id="panelTitle">怎么玩</h2><ol class="how"><li>左右滑动物件栏，把物件拖到桌面。参照左上角的目标和尺寸，自由拼合或叠放物件。</li><li>点物件选中，拖住图片移动，点空白处取消选中。选框左下角的「+1」可复制，右上角的「×」可删除。拖动右下角可自由旋转，轻点可转 90°。物件尺寸固定。</li><li>点「完成拼搭」查看得分。上一关的目标会成为下一关的必选件，带锁的物件也能移动和旋转。</li></ol><button class="primary" id="gotIt">开始拼搭</button>');
+    show('<h2 id="panelTitle">怎么玩</h2><ol class="how"><li>把物件拖进目标框，松手让它落下。也可以点击物件，自动从上方投放。物件会碰撞、滚动和堆叠，红色轮廓表示这里放不下。</li><li>点物件选中，拖住图片移动，点空白处取消选中。选框左下角的「+1」可复制，右上角的「×」可删除。拖动右下角可自由旋转，轻点可转 90°。物件尺寸固定。</li><li>等物件停稳，点「完成拼搭」查看得分。上一关的目标会成为下一关的必选件，带锁的物件也能移动和旋转。</li></ol><button class="primary" id="gotIt">开始拼搭</button>');
 
     $('gotIt').onclick=closePanel;
 
@@ -1211,7 +1070,7 @@
 
   $('finish').onclick=()=>{
 
-    if(!pieces.length||gesture)return;
+    if(!pieces.length||gesture||physics)return;
 
     const assembly=pieces.map(p=>({...itemOf(p),x:p.x,y:p.y,angle:p.angle}));
 
@@ -1299,6 +1158,10 @@
   window.addEventListener('hashchange',route);
   route();
 
+  window.addEventListener('storage',layout);
+  window.addEventListener('focus',layout);
+  window.addEventListener('resize',layout);
+  window.visualViewport?.addEventListener('resize',layout);
   new ResizeObserver(()=>{layout();shelfState();}).observe(board);
 
   window.addEventListener('pageshow',e=>{if(e.persisted)restartGame();});
